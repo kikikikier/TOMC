@@ -1,6 +1,6 @@
 # TOMC
 
-TOMC is a self-hosted visual workspace for boards, notes, tables, formulas, charts, media, PDF objects, comments, and multiplayer sessions.
+TOMC is a visual workspace for boards, notes, tables, formulas, charts, media, PDF objects, comments, and multiplayer sessions.
 
 This repository is the clean self-host build. It does not include the hosted Telegram bot, hosted invite administration, storage quotas, the marketing `/home` page, or the plugin SDK/store.
 
