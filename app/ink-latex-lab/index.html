@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOMC Math Ink Lab</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./math-ink-engine.js"></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main class="lab-shell">
+    <header class="lab-header">
+      <div>
+        <div class="eyebrow">TOMC local lab</div>
+        <h1>Math Ink to LaTeX</h1>
+      </div>
+      <div class="header-actions">
+        <button class="ghost-button" type="button" data-sample="?x+2=6">?x+2=6</button>
+        <button class="ghost-button" type="button" data-sample="?y=?x^2">?y=?x^2</button>
+        <button class="ghost-button" type="button" data-sample="1/2">1/2</button>
+        <button class="ghost-button" type="button" data-sample="log(?x)">log(?x)</button>
+        <button class="ghost-button" type="button" data-sample="sqrt(?x)">sqrt(?x)</button>
+        <button class="ghost-button" type="button" data-sample="sum">sum</button>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <div class="ink-area">
+        <canvas id="inkCanvas" aria-label="Handwritten math ink canvas"></canvas>
+        <div class="floating-result" id="floatingResult">Draw here</div>
+      </div>
+
+      <aside class="result-panel">
+        <div class="panel-section">
+          <div class="section-label">LaTeX</div>
+          <div class="latex-output" id="latexOutput"></div>
+        </div>
+        <div class="panel-section">
+          <div class="section-label">Preview</div>
+          <div class="math-preview" id="mathPreview"></div>
+        </div>
+        <div class="panel-section compact">
+          <div class="section-label">Recognition</div>
+          <div class="recognition-card" id="recognitionCard">
+            <div class="recognition-state" id="recognitionState">Waiting for ink</div>
+            <div class="recognition-detail" id="recognitionDetail">Draw a formula or load a sample.</div>
+            <div class="raw-glyph-row">
+              <span>Raw glyphs</span>
+              <code id="rawGlyphs">-</code>
+            </div>
+          </div>
+        </div>
+        <div class="panel-section compact">
+          <div class="section-label">Stats</div>
+          <dl class="stats-grid">
+            <div>
+              <dt>Confidence</dt>
+              <dd id="confidenceStat">0%</dd>
+            </div>
+            <div>
+              <dt>Latency</dt>
+              <dd id="latencyStat">0 ms</dd>
+            </div>
+            <div>
+              <dt>Points</dt>
+              <dd id="pointsStat">0</dd>
+            </div>
+            <div>
+              <dt>Payload</dt>
+              <dd id="payloadStat">0 B</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="panel-section compact">
+          <div class="section-label">Glyphs</div>
+          <div class="glyph-strip" id="glyphStrip"></div>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="tool-row">
+      <button type="button" id="undoButton" title="Undo last stroke">Undo</button>
+      <button type="button" id="clearButton" title="Clear canvas">Clear</button>
+      <button type="button" id="copyButton" title="Copy LaTeX">Copy LaTeX</button>
+      <label class="toggle">
+        <input id="debugToggle" type="checkbox">
+        <span>Glyph boxes</span>
+      </label>
+    </footer>
+  </main>
+</body>
+</html>

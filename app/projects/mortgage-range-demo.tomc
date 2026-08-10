@@ -1,0 +1,154 @@
+---
+tomc: 0.1
+kind: board
+title: "Ипотечный калькулятор"
+createdWith: TOMC
+sourceEncoding: utf-8
+board: 0.1
+assets: ./assets
+origin: center
+template: mortgage-range-demo
+---
+
+:::origin #center at(0,0)
+:::
+
+:::frame #mortgage-frame at(-1540,-860) size(3080,1640)
+## Ипотека как рычаг
+Одна таблица считает сценарий, а графики сразу показывают, где решение становится дорогим или терпимым.
+:::
+
+:::text #mortgage-title at(-1420,-780) size(1160,150) font=inter fontSize=48 color=#17202A weight=800 align=left
+Ипотечный калькулятор
+
+Двигай range-значения и смотри, как меняются платёж, нагрузка и переплата.
+:::
+
+:::note #range-instruction at(-1420,-585) size(420,270) color=#F6DDE8
+Как показать фичу
+
+Кликни один раз по ячейке с числом в колонке "Значение" — появится ползунок.
+
+Двигай цену, ставку или срок: таблица пересчитается, а графики обновятся сами.
+:::
+
+:::note #key-question at(-950,-585) size(400,270) color=#F2D98A
+Вопрос
+
+Покупка выглядит дорогой, но насколько именно?
+
+Важно увидеть не только платёж, но и цену решения за весь срок.
+:::
+
+:::table #mortgage-model at(-1420,-250) size(760,590) rows=14 cols=4
+Параметр,Значение,Формула,Комментарий
+Цена квартиры,[8000000;20000000|250000=12000000],range,двигай цену
+"Первый взнос, %",[10;50|1=20],range,доля накоплений
+"Ставка, % годовых",[7;25|0.1=16],range,ставка банка
+"Срок, лет",[5;30|1=20],range,горизонт кредита
+Доход семьи,[120000;500000|10000=260000],range,рублей в месяц
+Первый взнос,=ROUND(B2*B3/100),B2*B3,деньги сразу
+Сумма кредита,=ROUND(B2-B7),B2-B7,тело кредита
+Месячная ставка,=B4/100/12,B4/12,для аннуитета
+"Срок, месяцев",=B5*12,B5*12,периодов
+Платёж / мес,=ROUND(B8*B9*(1+B9)^B10/((1+B9)^B10-1)),аннуитет,нагрузка каждый месяц
+"Нагрузка на доход, %",=ROUND(B11/B6*100),B11/B6,комфортный порог до 40%
+Всего выплат банку,=ROUND(B11*B10),B11*B10,за весь срок
+Переплата,=ROUND(B13-B8),B13-B8,цена кредита
+:::
+
+:::table #mortgage-waterfall-data at(-600,-250) size(380,285) rows=6 cols=2 mode=plain
+Шаг,Значение
+Взнос,=ROUND(0-#mortgage-model!B7/1000)
+Кредит,=ROUND(0-#mortgage-model!B8/1000)
+Проценты,=ROUND(0-#mortgage-model!B14/1000)
+Экономия времени,=ROUND(#mortgage-model!B11*18/1000)
+Итог,=ROUND(0-#mortgage-model!B13/1000)
+:::
+
+:::viz #mortgage-waterfall at(-170,-265) size(640,330) kind=waterfall title="Цена решения, тыс ₽" sourceTable=mortgage-waterfall-data sourceRange="A1:B6"
+Шаг,Значение
+Взнос,-2400
+Кредит,-9600
+Проценты,-17169
+Экономия времени,384
+Итог,-26785
+:::
+
+:::comment #mortgage-waterfall-comment anchor(mortgage-waterfall.bottom + 0,95) size(430,160) author="TOMI" status=open ready=true target=mortgage-waterfall
+Вывод: waterfall показывает, из чего складывается цена решения. Когда меняется ставка или срок, переплата сразу перестраивает картину.
+:::
+
+:::table #mortgage-load-data at(-600,235) size(380,230) rows=5 cols=3 mode=plain
+Показатель,Руб / мес,Доля
+Платёж,=#mortgage-model!B11,=#mortgage-model!B12
+Остаток дохода,=#mortgage-model!B6-#mortgage-model!B11,=100-#mortgage-model!B12
+Доход,=#mortgage-model!B6,100
+:::
+
+:::viz #mortgage-load-bars at(-170,170) size(640,330) kind=chart mode=bar title="Нагрузка на месяц" sourceTable=mortgage-load-data sourceRange="A1:C4"
+Показатель,Руб / мес,Доля
+Платёж,106174,41
+Остаток дохода,153826,59
+Доход,260000,100
+:::
+
+:::comment #mortgage-load-comment anchor(mortgage-load-bars.bottom + 0,95) size(430,160) author="TOMI" status=open ready=true target=mortgage-load-bars
+Вывод: если платёж съедает слишком большую долю дохода, двигай срок, взнос или цену. Здесь видно не "много/мало", а насколько именно.
+:::
+
+:::table #mortgage-flow-data at(565,-250) size(410,260) rows=6 cols=3 mode=plain
+Source,Target,Value
+Доход,Платёж,=#mortgage-model!B11
+Доход,Остаток,=#mortgage-model!B6-#mortgage-model!B11
+Платёж,Тело,=ROUND(#mortgage-model!B8/#mortgage-model!B10)
+Платёж,Проценты,=ROUND(#mortgage-model!B11-#mortgage-model!B8/#mortgage-model!B10)
+:::
+
+:::viz #mortgage-sankey at(1030,-265) size(600,330) kind=sankey title="Куда уходит доход" sourceTable=mortgage-flow-data sourceRange="A1:C5"
+Source,Target,Value
+Доход,Платёж,106174
+Доход,Остаток,153826
+Платёж,Тело,40000
+Платёж,Проценты,66174
+:::
+
+:::comment #mortgage-flow-comment anchor(mortgage-sankey.bottom + 0,95) size(430,160) author="TOMI" status=open ready=true target=mortgage-sankey
+Вывод: sankey полезен, когда хочется объяснить поток денег: доход делится на платёж и остаток, а платёж — на тело и проценты.
+:::
+
+:::table #mortgage-structure-data at(565,235) size(410,230) rows=5 cols=3 mode=plain
+Категория,Значение,Группа
+Первый взнос,=#mortgage-model!B7,свои деньги
+Тело кредита,=#mortgage-model!B8,банк
+Проценты,=#mortgage-model!B14,банк
+:::
+
+:::viz #mortgage-treemap at(1030,170) size(600,330) kind=treemap title="Структура полной цены" sourceTable=mortgage-structure-data sourceRange="A1:C4"
+Категория,Значение,Группа
+Первый взнос,2400000,свои деньги
+Тело кредита,9600000,банк
+Проценты,17169008,банк
+:::
+
+:::comment #mortgage-structure-comment anchor(mortgage-treemap.bottom + 0,95) size(430,160) author="TOMI" status=open ready=true target=mortgage-treemap
+Вывод: treemap показывает масштаб переплаты рядом с телом кредита. Это хороший формат для разговора "а сколько это реально стоит".
+:::
+
+:::note #demo-script at(-1420,445) size(620,260) color=#B7D59B
+Мини-сценарий демо
+
+1. Клик по цене квартиры — двигаем ползунок.
+2. Клик по ставке — показываем, как растёт переплата.
+3. Клик по сроку — платёж падает, но цена решения растёт.
+4. Графики обновляются без пересоздания.
+:::
+
+:::arrow #model-to-waterfall from(mortgage-model.right) to(mortgage-waterfall.left) label="live source"
+:::
+
+:::arrow #model-to-bars from(mortgage-model.right) to(mortgage-load-bars.left) label="пересчёт"
+:::
+
+:::arrow #model-to-flow from(mortgage-model.right) to(mortgage-sankey.left) label="потоки"
+:::

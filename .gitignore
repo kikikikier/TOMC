@@ -1,0 +1,28 @@
+# Runtime state
+app/.env
+app/admin.db
+app/admin.db-*
+app/diagnostics/
+app/projects/workspaces/
+app/assets/uploads/workspaces/
+
+# Logs and crash output
+*.log
+server-state.log
+server-crash.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node / tooling
+node_modules/
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,186 @@
+{
+  "currentId": "main-board",
+  "folders": [
+    {
+      "id": "workspace",
+      "name": "Workspace",
+      "createdAt": 1780146296417,
+      "updatedAt": 1780146296417
+    },
+    {
+      "id": "templates",
+      "name": "Templates",
+      "createdAt": 1780146296417,
+      "updatedAt": 1780146296417,
+      "system": true
+    }
+  ],
+  "projects": [
+    {
+      "id": "main-board",
+      "name": "Main board",
+      "folderId": "workspace",
+      "createdAt": 1780146296417,
+      "updatedAt": 1781615144241,
+      "shareId": "GKvQulwTrlsU7J",
+      "access": {
+        "view": "GKvQulwTrlsU7J",
+        "edit": "WGsZhygINzmyA6Gz"
+      }
+    },
+    {
+      "id": "chart-situations-lab",
+      "name": "Chart lab: жизненные ситуации",
+      "folderId": "workspace",
+      "createdAt": 1783681200000,
+      "updatedAt": 1783681200000,
+      "shareId": "Qx9ChartLab72V",
+      "access": {
+        "view": "Qx9ChartLab72V",
+        "edit": "N8ChartLabEdit"
+      }
+    },
+    {
+      "id": "mortgage-range-demo",
+      "name": "Ипотечный калькулятор",
+      "folderId": "workspace",
+      "createdAt": 1784218800000,
+      "updatedAt": 1784218800000,
+      "shareId": "MortgageRangeDemo26",
+      "access": {
+        "view": "MortgageRangeDemo26",
+        "edit": "MortgageRangeEdit26"
+      }
+    },
+    {
+      "id": "template-friend-bbq",
+      "name": "Шашлыки с друзьями",
+      "folderId": "templates",
+      "template": true,
+      "shareId": "EZuKdHEDbGhpzKy",
+      "createdAt": 1781857563021,
+      "updatedAt": 1781857563021,
+      "access": {
+        "view": "EZuKdHEDbGhpzKy",
+        "edit": "de4KEyLMYOO7SnZp"
+      }
+    },
+    {
+      "id": "template-apartment-purchase",
+      "name": "Покупка квартиры",
+      "folderId": "templates",
+      "template": true,
+      "shareId": "ofKsHVUt1u0BGcKu",
+      "createdAt": 1781857563021,
+      "updatedAt": 1781857563021,
+      "access": {
+        "view": "ofKsHVUt1u0BGcKu",
+        "edit": "2I51E7S3RnKrnjC"
+      }
+    },
+    {
+      "id": "template-travel-planning",
+      "name": "Планирование путешествия",
+      "folderId": "templates",
+      "template": true,
+      "shareId": "YwGu5mcKVWsMfnkl",
+      "createdAt": 1781857563021,
+      "updatedAt": 1781857563021,
+      "access": {
+        "view": "YwGu5mcKVWsMfnkl",
+        "edit": "QH6qO2EHhOXqrHLN"
+      }
+    },
+    {
+      "id": "template-startup-launch",
+      "name": "Запуск стартапа",
+      "folderId": "templates",
+      "template": true,
+      "shareId": "MuVBcxkKGxyMEco",
+      "createdAt": 1781857563021,
+      "updatedAt": 1781857563021,
+      "access": {
+        "view": "MuVBcxkKGxyMEco",
+        "edit": "EbaZtYkR5LrbT0qw"
+      }
+    },
+    {
+      "id": "template-market-research",
+      "name": "Исследование рынка",
+      "folderId": "templates",
+      "template": true,
+      "shareId": "SvtGtQ4WBr5vbq9",
+      "createdAt": 1781857563021,
+      "updatedAt": 1781857563021,
+      "access": {
+        "view": "SvtGtQ4WBr5vbq9",
+        "edit": "iw5oCpApDzeDz00P"
+      }
+    },
+    {
+      "id": "template-investor-business-plan",
+      "name": "Бизнес-план",
+      "folderId": "templates",
+      "template": true,
+      "shareId": "i4S7LzqXR5vWnAs8",
+      "createdAt": 1781857563021,
+      "updatedAt": 1781857563021,
+      "access": {
+        "view": "i4S7LzqXR5vWnAs8",
+        "edit": "0RE1ErJjgakQ8bG"
+      }
+    },
+    {
+      "id": "template-product-management",
+      "name": "Управление продуктом",
+      "folderId": "templates",
+      "template": true,
+      "shareId": "kl2hZg7KV9S0fXq",
+      "createdAt": 1781857563021,
+      "updatedAt": 1781857563021,
+      "access": {
+        "view": "kl2hZg7KV9S0fXq",
+        "edit": "mZEgl5FboCanpbta"
+      }
+    },
+    {
+      "id": "template-agent-team",
+      "name": "Агентная команда",
+      "folderId": "templates",
+      "template": true,
+      "shareId": "Uj0hPRc2QVvlFKr1",
+      "createdAt": 1781857563021,
+      "updatedAt": 1781857563021,
+      "access": {
+        "view": "Uj0hPRc2QVvlFKr1",
+        "edit": "8Q4Iclgln7NC4IH"
+      }
+    },
+    {
+      "id": "template-life-command-center",
+      "name": "Личный центр управления жизнью",
+      "folderId": "templates",
+      "template": true,
+      "shareId": "26QvibnKcTjvvV6",
+      "createdAt": 1781857563021,
+      "updatedAt": 1781857563021,
+      "access": {
+        "view": "26QvibnKcTjvvV6",
+        "edit": "h9whQxKdsYXroBm"
+      }
+    },
+    {
+      "id": "template-complex-system-map",
+      "name": "Карта понимания сложной системы",
+      "folderId": "templates",
+      "template": true,
+      "shareId": "tTttfas7c2PJM8D7",
+      "createdAt": 1781857563021,
+      "updatedAt": 1781857563021,
+      "access": {
+        "view": "tTttfas7c2PJM8D7",
+        "edit": "AZhU25blQGlxZiV"
+      }
+    }
+  ]
+}

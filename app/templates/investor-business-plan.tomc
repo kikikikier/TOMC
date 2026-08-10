@@ -1,0 +1,111 @@
+---
+tomc: 0.1
+kind: board
+title: "Бизнес-план"
+createdWith: TOMC
+sourceEncoding: utf-8
+board: 0.1
+assets: ./assets
+origin: center
+template: investor-business-plan
+---
+
+:::origin #center at(0,0)
+:::
+
+:::frame #investor-frame at(-980,-580) size(1960,1200)
+## Бизнес-план
+Подготовьте историю для инвестора: рынок, модель выручки, расходы, риски, команда и финансовая логика в одном пространстве.
+:::
+
+:::text #investor-title at(-865,-515) size(790,130) font=serif fontSize=46 color=#1f2937 weight=700 align=left
+Бизнес-план
+
+модель, деньги, риски, история
+:::
+
+:::note #market-size at(-850,-335) size(245,245) color=#AECBE6
+Рынок
+
+12 000 малых команд в RU/EU, которым нужна операционная доска с расчетами.
+:::
+
+:::note #team-note at(-570,-335) size(245,245) color=#B7D59B
+Команда
+
+Product, engineering, growth и ops expertise в одном ядре.
+:::
+
+:::table #assumptions at(-285,-355) size(560,280) rows=7 cols=3
+Метрика,Значение,Комментарий
+ARPU,2900,₽ / месяц
+Margin,0.68,после инфраструктуры
+CAC,1350,тест рекламы
+Conversion,0.075,демо → paid
+Fixed cost,420000,команда
+Cash,3200000,runway
+:::
+
+:::table #financial-model at(-850,5) size(880,300) rows=6 cols=6
+Месяц,Leads,Paid,Revenue,Gross profit,CAC spend
+M1,900,=B2*#assumptions!B5,=C2*#assumptions!B2,=D2*#assumptions!B3,=C2*#assumptions!B4
+M2,1600,=B3*#assumptions!B5,=C3*#assumptions!B2,=D3*#assumptions!B3,=C3*#assumptions!B4
+M3,2500,=B4*#assumptions!B5,=C4*#assumptions!B2,=D4*#assumptions!B3,=C4*#assumptions!B4
+M4,4200,=B5*#assumptions!B5,=C5*#assumptions!B2,=D5*#assumptions!B3,=C5*#assumptions!B4
+:::
+
+:::table #investor-summary at(90,5) size(430,300) rows=6 cols=3 mode=plain
+Вопрос,Значение,Формула
+Revenue total,=SUM(#financial-model!D2:D5),SUM
+Gross profit,=SUM(#financial-model!E2:E5),SUM
+CAC total,=SUM(#financial-model!F2:F5),SUM
+Runway months,=ROUND(#assumptions!B7/#assumptions!B6),Cash / Fixed
+Ready?,"=IF(B4<B2,1,0)",IF
+:::
+
+:::viz #investor-line at(575,-330) size(390,260) kind=chart mode=line title="Рост выручки"
+Месяц,Revenue
+M1,195750
+M2,348000
+M3,543750
+M4,913500
+:::
+
+:::viz #investor-waterfall at(575,-20) size(390,280) kind=waterfall title="От выручки к операционному результату"
+Шаг,Сумма
+Revenue,2001000
+Gross margin,1360680
+CAC,-931500
+Fixed cost,-420000
+Operating result,9180
+:::
+
+:::viz #cost-structure at(575,320) size(390,260) kind=treemap title="Структура расходов"
+Category,Subcategory,Value
+Team,Engineering,240000
+Team,Product,110000
+Growth,Ads,175000
+Growth,Content,60000
+Ops,Infrastructure,35000
+Ops,Admin,28000
+:::
+
+:::note #investor-risks at(-820,400) size(320,320) color=#E8B1C6
+Риски
+
+- CAC может вырасти после первых тестов
+- Enterprise sales пока не доказан
+- Нужен сильный onboarding
+:::
+
+:::note #ask-note at(-455,400) size(320,320) color=#F2D98A
+Запрос
+
+18 месяцев runway на продукт, growth experiments и support.
+:::
+
+:::arrow #assumptions-to-model from(assumptions.bottom) to(financial-model.top) label="гипотезы питают модель"
+:::
+
+:::arrow #summary-to-story from(investor-summary.bottom) to(ask-note.top) label="инвесторский вывод"
+:::

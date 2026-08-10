@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" role="img" aria-label="Animated local vector asset">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#182027" />
+      <stop offset="1" stop-color="#0b7f7a" />
+    </linearGradient>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="10" />
+    </filter>
+  </defs>
+  <rect width="720" height="440" rx="20" fill="url(#bg)" />
+  <g opacity="0.5" filter="url(#soft)">
+    <circle cx="170" cy="130" r="70" fill="#f0b429">
+      <animate attributeName="cx" values="170;210;170" dur="3.2s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="540" cy="300" r="90" fill="#d64545">
+      <animate attributeName="cy" values="300;250;300" dur="3.8s" repeatCount="indefinite" />
+    </circle>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M160 225 H300 C330 225 330 165 360 165 H560" />
+    <path d="M160 290 H250 C290 290 290 345 335 345 H560" opacity="0.72" />
+    <path d="M530 145 L560 165 L530 185" />
+    <path d="M530 325 L560 345 L530 365" opacity="0.72" />
+  </g>
+  <g font-family="Inter, system-ui, sans-serif" fill="#ffffff">
+    <text x="64" y="76" font-size="28" font-weight="700">local asset</text>
+    <text x="64" y="112" font-size="18" opacity="0.78">svg today, gif/webm/mp4 tomorrow</text>
+    <text x="64" y="392" font-size="16" opacity="0.72">assets/loop.svg</text>
+  </g>
+</svg>

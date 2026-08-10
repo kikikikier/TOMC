@@ -1,0 +1,114 @@
+---
+tomc: 0.1
+kind: board
+title: "Личный центр управления жизнью"
+createdWith: TOMC
+sourceEncoding: utf-8
+board: 0.1
+assets: ./assets
+origin: center
+template: life-command-center
+---
+
+:::origin #center at(0,0)
+:::
+
+:::frame #life-frame at(-960,-570) size(1920,1180)
+## Личный центр управления жизнью
+Одна доска для денег, целей, здоровья, обучения, поездок и покупок, где личные проекты не теряются между приложениями.
+:::
+
+:::text #life-title at(-850,-505) size(850,130) font=serif fontSize=46 color=#1f2937 weight=700 align=left
+Личный центр управления жизнью
+
+деньги, цели, здоровье, обучение, поездки
+:::
+
+:::note #life-focus at(-835,-330) size(280,280) color=#F2D98A
+Фокус месяца
+
+Сократить лишние траты и закрыть курс по аналитике.
+:::
+
+:::note #life-health at(-520,-330) size(280,280) color=#B7D59B
+Здоровье
+
+3 тренировки в неделю, сон не ниже 7 часов.
+:::
+
+:::note #life-learning at(-205,-330) size(280,280) color=#AECBE6
+Обучение
+
+Курс, конспекты, практика, мини-проект.
+:::
+
+:::table #life-budget at(-835,20) size(700,290) rows=7 cols=5
+Категория,План,Факт,Разница,Решение
+Еда,42000,46500,=B2-C2,"=IF(D2>=0,1,0)"
+Аренда,85000,85000,=B3-C3,"=IF(D3>=0,1,0)"
+Обучение,18000,14500,=B4-C4,"=IF(D4>=0,1,0)"
+Транспорт,12000,9800,=B5-C5,"=IF(D5>=0,1,0)"
+Отдых,25000,31800,=B6-C6,"=IF(D6>=0,1,0)"
+:::
+
+:::table #life-summary at(-85,30) size(460,260) rows=6 cols=3 mode=plain
+Метрика,Значение,Формула
+План,=SUM(#life-budget!B2:B6),SUM
+Факт,=SUM(#life-budget!C2:C6),SUM
+Отклонение,=B2-B3,план - факт
+Средняя трата,=AVERAGE(#life-budget!C2:C6),AVERAGE
+Самая дорогая,=MAX(#life-budget!C2:C6),MAX
+:::
+
+:::table #sleep-log at(420,-345) size(420,260) rows=8 cols=2
+День,Сон
+Пн,6.5
+Вт,7.2
+Ср,5.9
+Чт,7.8
+Пт,6.8
+Сб,8.4
+Вс,=AVERAGE(B2:B7)
+:::
+
+:::viz #life-budget-bars at(420,-40) size(420,260) kind=chart mode=bar title="План против факта"
+Категория,План,Факт
+Еда,42000,46500
+Аренда,85000,85000
+Обучение,18000,14500
+Транспорт,12000,9800
+Отдых,25000,31800
+:::
+
+:::viz #sleep-histogram at(420,270) size(420,260) kind=chart mode=histogram title="Распределение сна" bins=5
+Сон
+6.5
+7.2
+5.9
+7.8
+6.8
+8.4
+7.1
+:::
+
+:::assign #life-task-course to="@Me" assigneeName="Me" status=todo at(-820,390) size(250,145)
+Сделать финальный проект по курсу.
+:::
+
+:::assign #life-task-budget to="@Me" assigneeName="Me" status=todo at(-525,390) size(250,145)
+Перенести лишние расходы в план следующего месяца.
+:::
+
+:::note #life-links at(-225,375) size(310,310) color=#E8B1C6
+Связи
+
+- бюджет влияет на поездку
+- сон влияет на обучение
+- обучение влияет на карьерную цель
+:::
+
+:::arrow #budget-to-summary from(life-budget.right) to(life-summary.left) label="сводка"
+:::
+
+:::arrow #sleep-to-health from(sleep-log.left) to(life-health.right) label="здоровье"
+:::

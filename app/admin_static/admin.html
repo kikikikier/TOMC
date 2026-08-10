@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TOMC Admin</title>
+    <link rel="icon" href="/assets/logo/tomc-logo.svg" />
+    <link rel="stylesheet" href="/admin_static/admin.css" />
+  </head>
+  <body>
+    <main class="admin-shell">
+      <section id="loginView" class="login-view" hidden>
+        <form id="loginForm" class="login-panel">
+          <p class="eyebrow">TOMC Admin</p>
+          <h1>Diagnostics Access</h1>
+          <label>
+            <span>Username</span>
+            <input id="loginUsername" name="username" autocomplete="username" required />
+          </label>
+          <label>
+            <span>Password</span>
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <p id="loginMessage" class="message"></p>
+          <button type="submit">Sign in</button>
+        </form>
+      </section>
+
+      <section id="adminView" class="admin-view" hidden>
+        <header class="admin-topbar">
+          <div class="brand">
+            <img src="/assets/logo/tomc-logo.svg" alt="" />
+            <div>
+              <p class="eyebrow">TOMC Admin</p>
+              <h1>Self-host Diagnostics</h1>
+            </div>
+          </div>
+          <div class="admin-actions">
+            <span id="sessionUser" class="session-user"></span>
+            <button id="refreshBtn" type="button">Refresh</button>
+            <button id="logoutBtn" type="button">Sign out</button>
+          </div>
+        </header>
+
+        <section class="metrics-grid" aria-label="Server status">
+          <article>
+            <span>Health</span>
+            <strong id="healthStatus">--</strong>
+          </article>
+          <article>
+            <span>Uptime</span>
+            <strong id="uptimeValue">--</strong>
+          </article>
+          <article>
+            <span>Process</span>
+            <strong id="processValue">--</strong>
+          </article>
+          <article>
+            <span>Host</span>
+            <strong id="hostValue">--</strong>
+          </article>
+        </section>
+
+        <section class="panel-grid">
+          <article class="panel">
+            <header>
+              <h2>Resources</h2>
+              <span id="resourceStatus" class="pill">Unknown</span>
+            </header>
+            <div id="resourceCards" class="resource-cards"></div>
+          </article>
+
+          <article class="panel">
+            <header>
+              <h2>Recent Errors</h2>
+              <span id="errorCount" class="pill">0</span>
+            </header>
+            <div id="errorList" class="event-list"></div>
+          </article>
+
+          <article class="panel">
+            <header>
+              <h2>Tool Usage</h2>
+              <span id="toolCount" class="pill">0</span>
+            </header>
+            <div id="toolList" class="event-list"></div>
+          </article>
+
+          <article class="panel panel-wide">
+            <header>
+              <h2>Raw Resource Snapshot</h2>
+              <span class="pill">Read-only</span>
+            </header>
+            <pre id="resourceRaw" class="raw-json"></pre>
+          </article>
+        </section>
+      </section>
+    </main>
+    <script src="/admin_static/admin.js" defer></script>
+  </body>
+</html>

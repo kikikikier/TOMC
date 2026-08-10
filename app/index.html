@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TOMC: in the certianty</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/logo/favicon.svg" />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+    <link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="preload" as="fetch" href="./assets/logo/logo-1.json?v=20260811-selfhost" type="application/json" crossorigin="anonymous" />
+    <script src="./startup-recovery-state.js?v=20260811-selfhost"></script>
+    <script>
+      (() => {
+        const build = "20260811-selfhost";
+        const lottieUrl = "https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js";
+        const loaderLogoUrl = `./assets/logo/logo-1.json?v=${build}`;
+        window.TOMC_STARTUP_TRACE = { build, startedAt: Date.now(), phase: "html" };
+        const startupRecovery = window.TOMCStartupRecoveryState?.createStartupRecoveryState?.({
+          storage: sessionStorage,
+          location,
+          now: () => Date.now(),
+        }) || null;
+        window.TOMC_STARTUP_RECOVERY = startupRecovery;
+        function compactError(input) {
+          const error = input?.error || input?.reason || input || {};
+          return {
+            message: String(input?.message || error.message || error || "Startup failure").slice(0, 600),
+            stack: String(error.stack || "").slice(0, 1400),
+            source: String(input?.filename || input?.source || "").slice(0, 260),
+            line: Number(input?.lineno || 0) || 0,
+            column: Number(input?.colno || 0) || 0,
+          };
+        }
+        function reportStartup(kind, input) {
+          const details = compactError(input);
+          const payload = {
+            id: `startup-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+            occurredAt: Date.now(),
+            level: "error",
+            kind,
+            message: details.message,
+            stack: details.stack,
+            source: details.source,
+            line: details.line,
+            column: details.column,
+            projectId: "startup",
+            clientId: "startup",
+            clientName: "Startup",
+            selectedId: "",
+            selectedIds: [],
+            activeTool: "startup",
+            path: `${location.pathname || "/"}${location.search || ""}`.slice(0, 240),
+            build,
+            userAgent: navigator.userAgent || "",
+            viewport: { width: innerWidth || 0, height: innerHeight || 0, scale: 1 },
+          };
+          const body = JSON.stringify(payload);
+          try {
+            if (navigator.sendBeacon) {
+              navigator.sendBeacon("/api/client-errors", new Blob([body], { type: "application/json" }));
+              return;
+            }
+          } catch {}
+          fetch("/api/client-errors", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});
+        }
+        function maybeRecoverStartup(kind, input) {
+          if (!startupRecovery) return false;
+          const details = compactError(input);
+          const decision = startupRecovery.recoveryDecision({
+            build,
+            kind,
+            message: details.message,
+            href: location.href,
+          });
+          if (decision.action !== "reload") return false;
+          startupRecovery.markRecoveryAttempt(decision);
+          document.documentElement.dataset.startupRecovering = "true";
+          window.setTimeout(() => location.replace(decision.url), 80);
+          return true;
+        }
+        window.addEventListener("error", (event) => {
+          document.documentElement.dataset.startupFatal = "true";
+          reportStartup("startup-script-error", event);
+          maybeRecoverStartup("startup-script-error", event);
+        });
+        window.addEventListener("unhandledrejection", (event) => {
+          document.documentElement.dataset.startupFatal = "true";
+          reportStartup("startup-promise-error", event);
+          maybeRecoverStartup("startup-promise-error", event);
+        });
+        window.TOMC_BOOT_LOTTIE_READY = window.TOMC_BOOT_LOTTIE_READY || new Promise((resolve, reject) => {
+          if (window.lottie) {
+            resolve(window.lottie);
+            return;
+          }
+          const script = document.createElement("script");
+          script.src = lottieUrl;
+          script.async = true;
+          script.crossOrigin = "anonymous";
+          script.referrerPolicy = "no-referrer";
+          script.addEventListener("load", () => resolve(window.lottie));
+          script.addEventListener("error", reject);
+          document.head.appendChild(script);
+        });
+        window.TOMC_START_BOARD_LOADER_LOTTIE = () => {
+          const container = document.querySelector("#boardLoaderAnimation");
+          if (!container) return;
+          window.TOMC_BOOT_LOTTIE_READY
+            .then((lottie) => fetch(loaderLogoUrl, { cache: "force-cache" }).then((response) => response.ok ? response.json() : null).then((data) => {
+              if (!data || !document.querySelector("#boardLoader.active")) return;
+              container.replaceChildren();
+              lottie.loadAnimation({ container, renderer: "svg", loop: true, autoplay: true, animationData: data });
+            }))
+            .catch(() => {});
+        };
+        window.setTimeout(() => {
+          if (window.TOMC_APP_READY) return;
+          const loader = document.querySelector("#boardLoader");
+          if (!loader || loader.hidden || !loader.classList.contains("active")) return;
+          document.documentElement.dataset.startupHung = "true";
+          window.TOMC_STARTUP_TRACE.phase = "hung";
+          reportStartup("startup-hung", { message: "Startup watchdog: board did not become ready" });
+          maybeRecoverStartup("startup-hung", { message: "Startup watchdog: board did not become ready" });
+        }, 9000);
+      })();
+    </script>
+    <style id="criticalBoardLoaderStyle">
+      .board-loader{position:fixed;z-index:9999;inset:0;display:grid;place-items:center;background:#fff;opacity:0;pointer-events:none;transition:opacity 140ms ease}.board-loader.active{opacity:1}.board-loader-animation{width:86px;height:78px;animation:board-loader-pulse 680ms ease-in-out infinite alternate}.board-loader-animation svg{width:100%;height:100%;display:block}.board-loader-animation .brand-logo-mark-main{fill:#f4608d}.board-loader-animation .brand-logo-mark-detail{fill:#000}.board-loader::after{position:absolute;top:calc(50% + 70px);left:50%;width:min(320px,calc(100vw - 48px));color:#5b6673;font:700 13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;text-align:center;transform:translateX(-50%);content:""}html[data-startup-hung="true"] .board-loader::after{content:"TOMC is still loading..."}html[data-startup-fatal="true"] .board-loader::after{content:"TOMC could not start. Reloading usually fixes this."}html[data-startup-recovering="true"] .board-loader::after{content:"Refreshing TOMC startup..."}@keyframes board-loader-pulse{from{opacity:.72;transform:scale(.985)}to{opacity:1;transform:scale(1.015)}}
+    </style>
+    <link rel="stylesheet" href="./styles.css?v=20260811-selfhost" />
+  </head>
+  <body>
+    <div id="boardLoader" class="board-loader active" aria-hidden="true">
+      <div id="boardLoaderAnimation" class="board-loader-animation">
+        <svg viewBox="0 0 376.5 344.25" preserveAspectRatio="xMidYMid meet" focusable="false" aria-hidden="true">
+          <path class="brand-logo-mark-main" d="M322.35,32.94H54.15c-8.28,0-15,6.72-15,15v248.36c0,8.28,6.72,15,15,15h76.61c8.28,0,15-6.72,15-15v-113.31c0-8.28-6.72-15-15-15h-31.91c-8.72,0-15.79-7.07-15.79-15.79v-53.4c0-8.72,7.07-15.79,15.79-15.79h178.8c8.72,0,15.79,7.07,15.79,15.79v53.4c0,8.72-7.07,15.79-15.79,15.79h-31.91c-8.28,0-15,6.72-15,15v113.31c0,8.28,6.72,15,15,15h76.61c8.28,0,15-6.72,15-15V47.94c0-8.28-6.72-15-15-15Z"></path>
+          <rect class="brand-logo-mark-detail" x="152.95" y="172.12" width="70.61" height="70.61" rx="15" ry="15"></rect>
+        </svg>
+      </div>
+    </div>
+    <script>window.TOMC_START_BOARD_LOADER_LOTTIE?.();</script>
+    <section id="mobileBoardPlaceholder" class="mobile-board-placeholder" aria-label="Mobile board placeholder">
+      <div id="mobilePlaceholderLogo" class="mobile-placeholder-logo" aria-hidden="true">
+        <svg viewBox="0 0 376.5 344.25" preserveAspectRatio="xMidYMid meet" focusable="false">
+          <path class="brand-logo-mark-main" d="M322.35,32.94H54.15c-8.28,0-15,6.72-15,15v248.36c0,8.28,6.72,15,15,15h76.61c8.28,0,15-6.72,15-15v-113.31c0-8.28-6.72-15-15-15h-31.91c-8.72,0-15.79-7.07-15.79-15.79v-53.4c0-8.72,7.07-15.79,15.79-15.79h178.8c8.72,0,15.79,7.07,15.79,15.79v53.4c0,8.72-7.07,15.79-15.79,15.79h-31.91c-8.28,0-15,6.72-15,15v113.31c0,8.28,6.72,15,15,15h76.61c8.28,0,15-6.72,15-15V47.94c0-8.28-6.72-15-15-15Z"></path>
+          <rect class="brand-logo-mark-detail" x="152.95" y="172.12" width="70.61" height="70.61" rx="15" ry="15"></rect>
+        </svg>
+      </div>
+      <div id="mobilePlaceholderTomi" class="mobile-placeholder-tomi" aria-hidden="true"></div>
+      <h1>Мобильная версия скоро будет</h1>
+      <p>Пока откройте TOMC на компьютере: там доступны канва, таблицы, формулы, медиа и совместная работа.</p>
+    </section>
+    <div class="app-shell">
+      <aside id="editorPane" class="editor-pane collapsed">
+        <header class="topbar">
+          <div>
+            <h1>TOMC Source</h1>
+            <p>TOMC board workspace</p>
+          </div>
+          <div class="topbar-actions">
+            <button id="resetBtn" type="button" title="Restore the example source">Reset</button>
+            <button id="closeSourceBtn" type="button" title="Close source panel" aria-label="Close source panel">x</button>
+          </div>
+        </header>
+
+        <div class="source-field">
+          <div id="sourceBlockHighlight" class="source-block-highlight" aria-hidden="true"></div>
+          <textarea id="source" spellcheck="false"></textarea>
+        </div>
+
+        <div class="editor-actions">
+          <button id="renderBtn" type="button" title="Render the board source">Render</button>
+          <button id="copySceneBtn" type="button" title="Copy the compiled JSON scene">Copy JSON</button>
+          <span id="status">Ready</span>
+        </div>
+
+        <details class="shortcuts-panel" open>
+          <summary>Shortcuts</summary>
+          <div class="shortcut-grid">
+            <span>Ctrl+B</span><span>Bold</span>
+            <span>Ctrl+I</span><span>Italic</span>
+            <span>Ctrl+`</span><span>Inline code</span>
+            <span>Ctrl+K</span><span>Link</span>
+            <span>Ctrl+Alt+1/2/3</span><span>Headings</span>
+            <span>Ctrl+Shift+7/8</span><span>Ordered/bullet list</span>
+            <span>Ctrl+Shift+9</span><span>Quote</span>
+            <span>Ctrl+Shift+C</span><span>Code block</span>
+            <span>Ctrl+Alt+T</span><span>Table</span>
+            <span>Ctrl+Alt+I</span><span>Image</span>
+            <span>Ctrl+Alt+A</span><span>Assign task</span>
+            <span>Alt+click</span><span>Ping board</span>
+            <span>Ctrl+Alt+P</span><span>Ping here</span>
+            <span>Ctrl+Enter</span><span>Render</span>
+            <span>Ctrl+C/V/X/D</span><span>Copy / paste / cut / duplicate</span>
+            <span>Alt+drag</span><span>Duplicate while dragging</span>
+            <span>Ctrl+A</span><span>Select all objects</span>
+            <span>Arrow keys</span><span>Move selection</span>
+            <span>Ctrl+Shift+N/S/T/M</span><span>Add note / shape / table / media</span>
+            <span>C</span><span>Comment tool</span>
+            <span>Double-click arrow</span><span>Edit arrow label</span>
+            <span>Drop media</span><span>Create/replace media node</span>
+            <span>Left drag canvas</span><span>Select objects</span>
+            <span>Right/middle drag</span><span>Pan board</span>
+            <span>Delete / Esc</span><span>Delete or deselect object</span>
+            <span>Ctrl+0</span><span>Fit board</span>
+            <span>Ctrl++ / Ctrl+-</span><span>Zoom</span>
+          </div>
+        </details>
+      </aside>
+
+      <main class="board-pane">
+        <button id="brandLogoBtn" class="brand-logo" type="button" title="TOMC menu" aria-label="TOMC menu">
+          <span id="brandLogoAnimation" class="brand-logo-animation" aria-hidden="true">
+            <svg viewBox="0 0 376.5 344.25" preserveAspectRatio="xMidYMid meet" focusable="false" aria-hidden="true">
+              <path class="brand-logo-mark-main" d="M322.35,32.94H54.15c-8.28,0-15,6.72-15,15v248.36c0,8.28,6.72,15,15,15h76.61c8.28,0,15-6.72,15-15v-113.31c0-8.28-6.72-15-15-15h-31.91c-8.72,0-15.79-7.07-15.79-15.79v-53.4c0-8.72,7.07-15.79,15.79-15.79h178.8c8.72,0,15.79,7.07,15.79,15.79v53.4c0,8.72-7.07,15.79-15.79,15.79h-31.91c-8.28,0-15,6.72-15,15v113.31c0,8.28,6.72,15,15,15h76.61c8.28,0,15-6.72,15-15V47.94c0-8.28-6.72-15-15-15Z"></path>
+              <rect class="brand-logo-mark-detail" x="152.95" y="172.12" width="70.61" height="70.61" rx="15" ry="15"></rect>
+            </svg>
+          </span>
+        </button>
+        <div id="tomcMenu" class="tomc-menu" hidden>
+          <section>
+            <strong>TOMC</strong>
+            <button id="tomcSourceBtn" type="button">Source</button>
+            <button id="tomcExportBtn" type="button">Export TOMC</button>
+            <button id="tomcExportPngBtn" type="button">Export PNG</button>
+            <button id="tomcExportPdfBtn" type="button">Export PDF A4</button>
+          </section>
+          <section>
+            <span>Theme</span>
+            <div class="tomc-menu-row">
+              <button type="button" data-tomc-theme="architect">Architect</button>
+              <button type="button" data-tomc-theme="dark">Dark</button>
+              <button type="button" data-tomc-theme="bimbo">Bimbo</button>
+            </div>
+          </section>
+          <section>
+            <span>Grid</span>
+            <div class="tomc-menu-row">
+              <button id="tomcBasicGridBtn" type="button">Basic</button>
+              <button id="tomcEditorialGridBtn" type="button">Procedural</button>
+              <button id="tomcSnapBtn" type="button" aria-pressed="true">Snapping</button>
+            </div>
+          </section>
+          <section>
+            <span>Cell links</span>
+            <div class="tomc-menu-row">
+              <button id="tomcShowLinksBtn" type="button">Show all</button>
+              <button id="tomcHideLinksBtn" type="button">Hide</button>
+            </div>
+          </section>
+        </div>
+        <div id="tomiStage" class="tomi-stage" hidden>
+          <button id="closeTomiStageBtn" type="button" title="Close TOMI" aria-label="Close TOMI">x</button>
+          <div id="tomiAnimation" class="tomi-animation" aria-hidden="true"></div>
+        </div>
+        <div class="project-bar" aria-label="Project controls">
+          <button id="projectBrowserBtn" class="project-browser-trigger" type="button" title="Open project browser" aria-label="Open project browser">
+            <span id="projectBrowserCurrentName" class="project-browser-current-name">Board</span>
+            <span id="projectBrowserCurrentFolder" class="project-browser-current-folder">Workspace</span>
+          </button>
+          <button id="introduceBtn" class="identity-button" type="button" title="Introduce yourself">
+            <span id="identityAvatar" aria-hidden="true"></span>
+            <span id="identityName">Me</span>
+          </button>
+          <span id="saveStatus" class="save-status">Local</span>
+        </div>
+        <div id="projectBrowser" class="project-browser" hidden>
+          <div class="project-browser-backdrop" data-project-browser-close></div>
+          <section class="project-browser-panel" role="dialog" aria-modal="true" aria-labelledby="projectBrowserTitle">
+            <header class="project-browser-header">
+              <div>
+                <span class="project-browser-kicker">Workspace</span>
+                <h2 id="projectBrowserTitle">Boards</h2>
+              </div>
+              <button id="closeProjectBrowserBtn" class="icon-button" type="button" title="Close project browser" aria-label="Close project browser">x</button>
+            </header>
+            <div class="project-browser-tools">
+              <input id="projectSearchInput" type="search" placeholder="Search boards" aria-label="Search boards" />
+              <button id="browserNewProjectBtn" type="button">New</button>
+              <button id="browserNewFolderBtn" type="button">Folder</button>
+            </div>
+            <div class="project-browser-body">
+              <aside class="project-folder-pane" aria-label="Folders">
+                <header>
+                  <span>Folders</span>
+                </header>
+                <div id="projectFolderList" class="project-folder-list"></div>
+              </aside>
+              <section class="project-board-pane" aria-label="Boards">
+                <div class="project-browser-current-actions">
+                  <button id="browserRenameProjectBtn" type="button">Rename</button>
+                  <button id="browserMoveProjectBtn" type="button">Move</button>
+                  <button id="browserDuplicateProjectBtn" type="button">Copy</button>
+                  <button id="browserCopyViewLinkBtn" type="button">View link</button>
+                  <button id="browserCopyEditLinkBtn" type="button">Edit link</button>
+                  <button id="browserDeleteProjectBtn" type="button">Delete</button>
+                </div>
+                <div id="projectBrowserList" class="project-browser-list" aria-live="polite"></div>
+              </section>
+            </div>
+            <div id="projectBrowserForm" class="project-browser-form-layer" hidden>
+              <div class="project-browser-form-card" role="dialog" aria-modal="true" aria-labelledby="projectBrowserFormTitle">
+                <h3 id="projectBrowserFormTitle">Board</h3>
+                <label id="projectBrowserNameField">
+                  <span>Name</span>
+                  <input id="projectBrowserNameInput" type="text" autocomplete="off" />
+                </label>
+                <label id="projectBrowserFolderField">
+                  <span>Folder</span>
+                  <select id="projectBrowserFolderInput"></select>
+                </label>
+                <p id="projectBrowserFormMessage"></p>
+                <div class="project-browser-form-actions">
+                  <button id="projectBrowserCancelBtn" type="button">Cancel</button>
+                  <button id="projectBrowserSubmitBtn" type="button">Save</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="add-toolbar" aria-label="Add board elements">
+          <button id="selectToolBtn" class="icon-button active" type="button" title="Select tool" aria-label="Select tool">
+            <span class="tool-icon select-icon" aria-hidden="true"></span>
+          </button>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <button id="addNoteBtn" class="icon-button" type="button" title="Add sticky note" aria-label="Add sticky note">
+            <span class="tool-icon note-icon" aria-hidden="true"></span>
+          </button>
+          <button id="addTextBtn" class="icon-button" type="button" title="Text tool" aria-label="Text tool">
+            <span class="tool-icon text-icon" aria-hidden="true"></span>
+          </button>
+          <button id="addShapeBtn" class="icon-button" type="button" title="Shape tool" aria-label="Shape tool">
+            <span class="tool-icon shape-icon" aria-hidden="true"></span>
+          </button>
+          <button id="addInkBtn" class="icon-button" type="button" title="Draw tool" aria-label="Draw tool">
+            <span class="tool-icon ink-icon" aria-hidden="true"></span>
+          </button>
+          <button id="latexDrawBtn" class="icon-button" type="button" title="LaTeX OCR" aria-label="LaTeX OCR">
+            <span class="tool-icon latex-icon" aria-hidden="true"><span class="latex-icon-mark">?x</span></span>
+          </button>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <button id="addTableBtn" class="icon-button" type="button" title="Add table" aria-label="Add table">
+            <span class="tool-icon table-icon" aria-hidden="true"></span>
+          </button>
+          <button id="addFrameBtn" class="icon-button" type="button" title="Add frame" aria-label="Add frame">
+            <span class="tool-icon frame-icon" aria-hidden="true"></span>
+          </button>
+          <button id="addMediaBtn" class="icon-button" type="button" title="Add media or PDF" aria-label="Add media or PDF">
+            <span class="tool-icon media-icon" aria-hidden="true"></span>
+          </button>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <button id="toggleFormulaLinksBtn" class="icon-button active" type="button" title="Toggle formula links" aria-label="Toggle formula links">
+            <span class="tool-icon links-icon" aria-hidden="true"><span class="links-icon-path"></span></span>
+          </button>
+          <button id="addAssignBtn" class="icon-button" type="button" title="Assign task" aria-label="Assign task">
+            <span class="tool-icon assign-icon" aria-hidden="true"></span>
+          </button>
+          <button id="addCommentBtn" class="icon-button" type="button" title="Comment tool" aria-label="Comment tool">
+            <span class="tool-icon comment-icon" aria-hidden="true"></span>
+          </button>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <button id="gameMenuBtn" class="icon-button" type="button" title="Tools menu" aria-label="Tools menu">
+            <span class="tool-icon game-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div id="gameMenu" class="game-menu" hidden>
+          <button id="timerMenuBtn" class="icon-button" type="button" title="Timer" aria-label="Timer">
+            <span class="tool-icon timer-icon" aria-hidden="true"></span>
+            <span class="game-menu-label"><strong>Timer</strong><small>Session</small></span>
+          </button>
+          <button id="voteModeBtn" class="icon-button" type="button" title="Vote on objects" aria-label="Vote on objects" aria-pressed="false">
+            <span class="tool-icon vote-icon" aria-hidden="true"></span>
+            <span class="game-menu-label"><strong>Vote</strong><small>Objects</small></span>
+          </button>
+          <button id="opLogBtn" class="icon-button" type="button" title="Operation log" aria-label="Operation log">
+            <span class="tool-icon ops-icon" aria-hidden="true"></span>
+            <span class="game-menu-label"><strong>Ops</strong><small>Log</small></span>
+          </button>
+        </div>
+        <div id="timerPanel" class="timer-panel" hidden>
+          <header>
+            <strong>Timer</strong>
+            <span class="timer-panel-actions">
+              <button id="pinTimerBtn" type="button" title="Pin timer to board" aria-label="Pin timer to board" aria-pressed="false">Pin</button>
+              <button id="closeTimerBtn" type="button" title="Close timer" aria-label="Close timer">x</button>
+            </span>
+          </header>
+          <div id="timerDisplay" class="timer-display" contenteditable="true" role="textbox" aria-label="Timer value" spellcheck="false">05:00</div>
+          <div class="timer-presets">
+            <button type="button" data-timer-minutes="5">5</button>
+            <button type="button" data-timer-minutes="10">10</button>
+            <button type="button" data-timer-minutes="25">25</button>
+          </div>
+          <div class="timer-custom">
+            <input id="timerMinutesInput" type="number" min="1" max="180" step="1" value="5" aria-label="Timer minutes" hidden />
+            <button id="startTimerBtn" type="button">Start</button>
+            <button id="stopTimerBtn" type="button">Stop</button>
+          </div>
+        </div>
+        <div id="latexDrawPanel" class="latex-draw-panel" hidden>
+          <header>
+            <strong>LaTeX OCR</strong>
+            <button id="closeLatexDrawBtn" type="button" title="Close LaTeX OCR" aria-label="Close LaTeX OCR">x</button>
+          </header>
+          <canvas id="latexDrawCanvas" width="520" height="240" aria-label="Draw formula for LaTeX OCR"></canvas>
+          <label>
+            <span>Recognized TOMC LaTeX</span>
+            <textarea id="latexDrawOutput" spellcheck="false">?x=?y^2</textarea>
+          </label>
+          <div class="latex-draw-actions">
+            <button id="recognizeLatexDrawBtn" type="button">Recognize</button>
+            <button id="clearLatexDrawBtn" type="button">Clear</button>
+            <button id="insertLatexDrawBtn" type="button">Insert</button>
+          </div>
+        </div>
+        <input id="mediaFileInput" class="hidden-file-input" type="file" accept="image/*,video/*,.svg,.pdf" multiple />
+        <div id="shapeMenu" class="shape-menu" hidden>
+          <button type="button" data-shape-kind="rect" title="Rectangle" aria-label="Rectangle"><span class="shape-menu-icon rect" aria-hidden="true"></span></button>
+          <button type="button" data-shape-kind="ellipse" title="Ellipse" aria-label="Ellipse"><span class="shape-menu-icon ellipse" aria-hidden="true"></span></button>
+          <button type="button" data-shape-kind="diamond" title="Diamond" aria-label="Diamond"><span class="shape-menu-icon diamond" aria-hidden="true"></span></button>
+          <button type="button" data-shape-kind="line" title="Line" aria-label="Line"><span class="shape-menu-icon line" aria-hidden="true"></span></button>
+          <button type="button" data-shape-kind="arrow" title="Arrow" aria-label="Arrow"><span class="shape-menu-icon arrow" aria-hidden="true"></span></button>
+        </div>
+        <div id="inkOptions" class="ink-options" hidden>
+          <input id="inkColorInput" type="color" value="#1f2937" title="Stroke color" aria-label="Stroke color" />
+          <input id="inkWidthInput" type="range" min="1" max="32" step="1" value="5" title="Stroke width" aria-label="Stroke width" />
+          <span id="inkBrushPreview" class="ink-brush-preview" aria-hidden="true"></span>
+          <span id="inkWidthValue" class="ink-width-value">5</span>
+        </div>
+        <div id="formulaHelp" class="formula-help" hidden></div>
+        <div id="formulaArgHelp" class="formula-arg-help" hidden></div>
+        <div id="contextMenu" class="context-menu" hidden></div>
+        <div id="linkDialog" class="link-dialog" hidden>
+          <div class="link-dialog-backdrop" data-link-close></div>
+          <section class="link-dialog-card" role="dialog" aria-modal="true" aria-labelledby="linkDialogTitle">
+            <header>
+              <h2 id="linkDialogTitle">Link</h2>
+              <button id="closeLinkDialogBtn" class="icon-button" type="button" title="Close link dialog" aria-label="Close link dialog">x</button>
+            </header>
+            <label id="linkTextField">
+              <span>Text</span>
+              <input id="linkTextInput" type="text" autocomplete="off" />
+            </label>
+            <label>
+              <span>URL</span>
+              <input id="linkUrlInput" type="url" placeholder="https://example.com" autocomplete="off" list="linkBoardSuggestions" />
+              <datalist id="linkBoardSuggestions"></datalist>
+            </label>
+            <div id="linkPreview" class="link-preview" aria-live="polite"></div>
+            <div class="link-dialog-actions">
+              <button id="removeLinkBtn" type="button">Remove</button>
+              <button id="cancelLinkBtn" type="button">Cancel</button>
+              <button id="saveLinkBtn" type="button">Apply</button>
+            </div>
+          </section>
+        </div>
+        <div id="assignDialog" class="assign-dialog" hidden>
+          <section class="assign-dialog-card" role="dialog" aria-modal="true" aria-labelledby="assignDialogTitle">
+            <header>
+              <h2 id="assignDialogTitle">Assign</h2>
+              <button id="closeAssignDialogBtn" class="icon-button" type="button" title="Close assignment" aria-label="Close assignment">x</button>
+            </header>
+            <label>
+              <span>Assignee</span>
+              <input id="assignNameInput" type="text" autocomplete="off" placeholder="Name" list="assignNameSuggestions" />
+              <datalist id="assignNameSuggestions"></datalist>
+            </label>
+            <div class="assign-dialog-actions">
+              <button id="cancelAssignBtn" type="button">Cancel</button>
+              <button id="saveAssignBtn" type="button">Apply</button>
+            </div>
+          </section>
+        </div>
+        <div id="linkHoverPreview" class="link-hover-preview" hidden></div>
+        <div id="deckMenu" class="deck-menu" hidden></div>
+        <aside id="opLogPanel" class="op-log-panel" aria-label="Operation log" hidden>
+          <header>
+            <strong>Operation Log</strong>
+            <button id="closeOpLogBtn" type="button" title="Close operation log" aria-label="Close operation log">x</button>
+          </header>
+          <div class="op-log-controls">
+            <button id="opLogOpsBtn" class="active" type="button" aria-pressed="true">Ops</button>
+            <button id="opLogErrorsBtn" type="button" aria-pressed="false">Errors</button>
+            <input id="opLogFilterInput" type="search" placeholder="type or object id" aria-label="Filter operations" />
+            <button id="copyOpLogBtn" type="button">Copy</button>
+            <button id="clearOpLogBtn" type="button">Clear</button>
+          </div>
+          <div id="opLogList" class="op-log-list"></div>
+        </aside>
+        <div class="board-toolbar" aria-label="Board controls">
+          <button id="shareInviteBtn" class="invite-users-button" type="button" title="Invite users">Invite</button>
+          <button id="zoomOutBtn" type="button" title="Zoom out">-</button>
+          <button id="fitBtn" type="button" title="Fit board to view">Fit</button>
+          <button id="zoomInBtn" type="button" title="Zoom in">+</button>
+          <span id="zoomValue" class="zoom-value" aria-live="polite">100%</span>
+        </div>
+        <div id="shareDialog" class="share-dialog" hidden>
+          <div class="share-dialog-backdrop" data-share-close></div>
+          <section class="share-dialog-card" role="dialog" aria-modal="true" aria-labelledby="shareDialogTitle">
+            <header>
+              <div>
+                <span class="share-dialog-kicker">Invite users</span>
+                <h2 id="shareDialogTitle">Share board</h2>
+              </div>
+              <button id="closeShareDialogBtn" type="button" title="Close invite dialog" aria-label="Close invite dialog">x</button>
+            </header>
+            <div class="share-board-name" id="shareBoardName">Board</div>
+            <div class="share-permission-tabs" role="group" aria-label="Link permission">
+              <button id="shareCanViewBtn" type="button" data-share-mode="view" aria-pressed="true">Can view</button>
+              <button id="shareCanEditBtn" type="button" data-share-mode="edit" aria-pressed="false">Can edit</button>
+            </div>
+            <label class="share-link-field">
+              <span>Link</span>
+              <div class="share-link-row">
+                <input id="shareLinkInput" type="text" readonly spellcheck="false" />
+                <button id="copyShareLinkBtn" type="button">Copy link</button>
+              </div>
+            </label>
+            <p id="shareDialogMessage" class="share-dialog-message"></p>
+          </section>
+        </div>
+        <div id="presenceBar" class="presence-bar" aria-label="People on this board"></div>
+        <div id="identityModal" class="identity-modal" hidden>
+          <div class="identity-card" role="dialog" aria-modal="true" aria-labelledby="identityTitle">
+            <h2 id="identityTitle">Introduce yourself</h2>
+            <label class="field-block">Name
+              <input id="identityNameInput" type="text" maxlength="40" autocomplete="name" />
+            </label>
+            <div id="avatarChoices" class="avatar-choices" aria-label="Choose avatar"></div>
+            <div class="identity-actions">
+              <button id="randomAvatarBtn" type="button">Random</button>
+              <button id="saveIdentityBtn" class="primary-soft" type="button">Join board</button>
+            </div>
+          </div>
+        </div>
+        <aside id="inspector" class="inspector" aria-label="Right panel" data-inspector-mode="properties" hidden>
+          <header>
+            <div class="inspector-tabs" role="tablist" aria-label="Right panel">
+              <button id="inspectorPropertiesTab" class="inspector-tab" type="button" role="tab" aria-selected="true" aria-controls="propertiesPanel" data-inspector-panel-mode="properties">Properties</button>
+              <button id="inspectorChatTab" class="inspector-tab" type="button" role="tab" aria-selected="false" aria-controls="communicationPanel" data-inspector-panel-mode="chat">Чат</button>
+            </div>
+            <button id="closeInspectorBtn" type="button" title="Collapse inspector" aria-label="Collapse inspector" aria-expanded="true">&gt;</button>
+          </header>
+          <section id="propertiesPanel" class="inspector-panel properties-panel" role="tabpanel" aria-labelledby="inspectorPropertiesTab">
+            <strong id="inspectorTitle" class="inspector-title">No selection</strong>
+            <div class="inspector-body">
+            <div class="field-row">
+              <label>X <input id="posXInput" type="number" step="1" /></label>
+              <label>Y <input id="posYInput" type="number" step="1" /></label>
+            </div>
+            <div class="field-row">
+              <label>W <input id="widthInput" type="number" min="1" step="1" /></label>
+              <label>H <input id="heightInput" type="number" min="1" step="1" /></label>
+            </div>
+            <label class="field-block">Rotate
+              <input id="rotateInput" type="number" step="1" />
+            </label>
+            <label class="field-block">Anchor / at
+              <input id="placementInput" type="text" spellcheck="false" />
+            </label>
+            <div id="contentEditor" class="inspector-section">
+              <label class="field-block">Markdown
+                <textarea id="contentInput" spellcheck="false"></textarea>
+              </label>
+            </div>
+            <div id="mediaEditor" class="inspector-section">
+              <label class="field-block">Media / PDF source
+                <input id="srcInput" type="text" spellcheck="false" />
+              </label>
+              <p>Drop image, video, or PDF files onto the board to create reader/media nodes.</p>
+            </div>
+            <div id="shapeEditor" class="inspector-section">
+              <label class="field-block">Text
+                <input id="shapeLabelInput" type="text" spellcheck="false" />
+              </label>
+              <label class="field-block">Kind
+                <select id="shapeKindInput">
+                  <option value="rect">Rectangle</option>
+                  <option value="ellipse">Ellipse</option>
+                  <option value="diamond">Diamond</option>
+                  <option value="line">Line</option>
+                  <option value="arrow">Arrow</option>
+                </select>
+              </label>
+              <div class="field-row">
+                <label>Fill <input id="fillInput" type="color" /></label>
+                <label>Stroke <input id="strokeInput" type="color" /></label>
+              </div>
+              <div class="color-mode-row">
+                <label>Mode
+                  <select id="shapeColorModeInput">
+                    <option value="hex">Hex</option>
+                    <option value="rgb">RGB</option>
+                    <option value="hsl">HSL</option>
+                  </select>
+                </label>
+                <label>Fill value <input id="fillColorValueInput" type="text" spellcheck="false" /></label>
+                <label>Stroke value <input id="strokeColorValueInput" type="text" spellcheck="false" /></label>
+              </div>
+              <div class="field-row">
+                <label>Fill opacity <input id="fillOpacityInput" type="range" min="0" max="1" step="0.05" /></label>
+                <label>Stroke width <input id="strokeWidthInput" type="number" min="0" max="20" step="1" /></label>
+              </div>
+              <label id="radiusField" class="field-block">Corner radius
+                <input id="radiusInput" type="range" min="0" max="48" step="1" />
+              </label>
+              <label class="field-block">Stroke opacity
+                <input id="strokeOpacityInput" type="range" min="0" max="1" step="0.05" />
+              </label>
+            </div>
+            <div id="textEditor" class="inspector-section">
+              <label class="field-block">Font
+                <select id="textFontInput">
+                  <option value="inter">Clean sans</option>
+                  <option value="serif">Editorial serif</option>
+                  <option value="mono">Monospace</option>
+                  <option value="display">Display</option>
+                  <option value="marker">Marker</option>
+                </select>
+              </label>
+              <div class="field-row">
+                <label>Size <input id="textSizeInput" type="number" min="10" max="96" step="1" /></label>
+                <label>Color <input id="textColorInput" type="color" /></label>
+              </div>
+              <div class="field-row">
+                <label>Weight
+                  <select id="textWeightInput">
+                    <option value="400">Regular</option>
+                    <option value="600">Semi</option>
+                    <option value="700">Bold</option>
+                  </select>
+                </label>
+                <label>Align
+                  <select id="textAlignInput">
+                    <option value="left">Left</option>
+                    <option value="center">Center</option>
+                    <option value="right">Right</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            </div>
+          </section>
+          <section id="communicationPanel" class="inspector-panel communication-panel" role="tabpanel" aria-labelledby="inspectorChatTab" hidden>
+          <header class="communication-header">
+            <div class="communication-tabs" role="tablist" aria-label="Communication views">
+              <button id="communicationChatTab" type="button" role="tab" aria-selected="true" data-communication-mode="chat">Чат <span id="communicationChatCount" class="communication-tab-count">0</span></button>
+              <button id="communicationCommentsTab" type="button" role="tab" aria-selected="false" data-communication-mode="comments">Комментарии <span id="communicationCommentsCount" class="communication-tab-count">0</span></button>
+            </div>
+          </header>
+          <section id="communicationChatView" class="communication-view" aria-labelledby="communicationChatTab">
+            <div id="communicationChatList" class="communication-list communication-chat-list" aria-live="polite"></div>
+            <div class="communication-composer">
+              <div class="communication-composer-toolbar">
+                <div class="communication-composer-hint">Клик по объекту или ячейкам добавит ссылку прямо в текст.</div>
+              </div>
+              <textarea id="communicationInput" rows="2" placeholder="Написать в чат"></textarea>
+              <button id="communicationSendBtn" type="button"><span>Отправить</span><span class="communication-send-icon" aria-hidden="true">→</span></button>
+            </div>
+          </section>
+          <section id="communicationCommentsView" class="communication-view" aria-labelledby="communicationCommentsTab" hidden>
+            <div class="communication-search-row">
+              <input id="communicationCommentSearch" type="search" placeholder="Поиск по комментариям" aria-label="Поиск по комментариям" />
+            </div>
+            <div id="communicationCommentsList" class="communication-list communication-comments-list"></div>
+          </section>
+          </section>
+        </aside>
+        <div id="shapeOverlay" class="shape-overlay" hidden>
+          <div class="shape-frame">
+            <span class="rotate-handle" data-rotate-handle="true"></span>
+            <span class="resize-handle nw" data-handle="nw"></span>
+            <span class="resize-handle ne" data-handle="ne"></span>
+            <span class="resize-handle se" data-handle="se"></span>
+            <span class="resize-handle sw" data-handle="sw"></span>
+          </div>
+          <div class="shape-mini-toolbar" aria-label="Shape controls">
+            <input id="shapeOverlayFill" type="color" title="Fill color" aria-label="Fill color" />
+            <input id="shapeOverlayStroke" type="color" title="Stroke color" aria-label="Stroke color" />
+            <input id="shapeOverlayStrokeWidth" type="number" min="0" max="20" step="1" title="Stroke width" aria-label="Stroke width" />
+            <input id="shapeOverlayOpacity" type="range" min="0" max="1" step="0.05" title="Fill opacity" aria-label="Fill opacity" />
+            <input id="shapeOverlayStrokeOpacity" type="range" min="0" max="1" step="0.05" title="Stroke opacity" aria-label="Stroke opacity" />
+          </div>
+          <div id="noteMiniToolbar" class="note-mini-toolbar" aria-label="Sticky note colors" hidden>
+            <button type="button" data-note-color="#FFF7AB" style="--swatch:#FFF7AB" title="Butter" aria-label="Butter"></button>
+            <button type="button" data-note-color="#C4EDA8" style="--swatch:#C4EDA8" title="Mint" aria-label="Mint"></button>
+            <button type="button" data-note-color="#ADE1F7" style="--swatch:#ADE1F7" title="Sky" aria-label="Sky"></button>
+            <button type="button" data-note-color="#D9CCFF" style="--swatch:#D9CCFF" title="Lavender" aria-label="Lavender"></button>
+            <button type="button" data-note-color="#FAC29D" style="--swatch:#FAC29D" title="Peach" aria-label="Peach"></button>
+            <button type="button" data-note-color="#F5AECF" style="--swatch:#F5AECF" title="Rose" aria-label="Rose"></button>
+            <button type="button" data-note-color="#F5F0DA" style="--swatch:#F5F0DA" title="Paper" aria-label="Paper"></button>
+          </div>
+        </div>
+        <div id="cropOverlay" class="crop-overlay" hidden>
+          <div class="crop-original-preview"></div>
+          <div class="crop-dim crop-top"></div>
+          <div class="crop-dim crop-right"></div>
+          <div class="crop-dim crop-bottom"></div>
+          <div class="crop-dim crop-left"></div>
+          <div class="crop-frame">
+            <span class="crop-handle left" data-crop-handle="left"></span>
+            <span class="crop-handle right" data-crop-handle="right"></span>
+            <span class="crop-handle top" data-crop-handle="top"></span>
+            <span class="crop-handle bottom" data-crop-handle="bottom"></span>
+          </div>
+          <button id="cropResetBtn" class="crop-reset-btn" type="button">Reset crop</button>
+        </div>
+        <div id="connectorOverlay" class="connector-overlay" hidden>
+          <button class="connector-handle top" type="button" data-point="top" title="Connect from top" aria-label="Connect from top"></button>
+          <button class="connector-handle right" type="button" data-point="right" title="Connect from right" aria-label="Connect from right"></button>
+          <button class="connector-handle bottom" type="button" data-point="bottom" title="Connect from bottom" aria-label="Connect from bottom"></button>
+          <button class="connector-handle left" type="button" data-point="left" title="Connect from left" aria-label="Connect from left"></button>
+        </div>
+        <svg id="tempConnector" class="temp-connector" hidden>
+          <defs>
+            <marker id="tempArrowhead" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+              <path d="M0,0 L10,4 L0,8 Z"></path>
+            </marker>
+          </defs>
+          <path class="temp-connector-path" d="M 0 0 L 0 0" fill="none"></path>
+        </svg>
+        <div id="marquee" class="marquee" hidden></div>
+        <section id="viewport" class="viewport" aria-label="Rendered board" tabindex="0">
+          <svg id="editorialGridLayer" class="editorial-grid-layer" aria-hidden="true" hidden></svg>
+          <div id="collabLayer" class="collab-layer" aria-hidden="true"></div>
+          <div id="world" class="world"></div>
+        </section>
+      </main>
+    </div>
+
+    <script defer src="./board-document.js?v=20260811-selfhost"></script>
+    <script defer src="./tomc-file-format.js?v=20260811-selfhost"></script>
+    <script defer src="./table-data.js?v=20260811-selfhost"></script>
+    <script defer src="./table-clipboard.js?v=20260811-selfhost"></script>
+    <script defer src="./external-clipboard-importer.js?v=20260811-selfhost"></script>
+    <script defer src="./table-fill.js?v=20260811-selfhost"></script>
+    <script defer src="./table-fill-drag-state.js?v=20260811-selfhost"></script>
+    <script defer src="./table-renderer.js?v=20260811-selfhost"></script>
+    <script defer src="./table-layout.js?v=20260811-selfhost"></script>
+    <script defer src="./table-structure-commands.js?v=20260811-selfhost"></script>
+    <script defer src="./table-paste.js?v=20260811-selfhost"></script>
+    <script defer src="./table-selection.js?v=20260811-selfhost"></script>
+    <script defer src="./formula-variable-binding-state.js?v=20260811-selfhost"></script>
+    <script defer src="./table-editing.js?v=20260811-selfhost"></script>
+    <script defer src="./table-cell-edit-session.js?v=20260811-selfhost"></script>
+    <script defer src="./table-dwell.js?v=20260811-selfhost"></script>
+    <script defer src="./table-measurement.js?v=20260811-selfhost"></script>
+    <script defer src="./formula-link-state.js?v=20260811-selfhost"></script>
+    <script defer src="./formula-reference-highlight-state.js?v=20260811-selfhost"></script>
+    <script defer src="./formula-function-catalog.js?v=20260811-selfhost"></script>
+    <script defer src="./range-value-state.js?v=20260811-selfhost"></script>
+    <script defer src="./live-visualization-source.js?v=20260811-selfhost"></script>
+    <script defer src="./board-operations.js?v=20260811-selfhost"></script>
+    <script defer src="./board-operation-metadata.js?v=20260811-selfhost"></script>
+    <script defer src="./board-operation-envelope.js?v=20260811-selfhost"></script>
+    <script defer src="./board-operation-apply-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./board-operation-commit-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./operation-history-state.js?v=20260811-selfhost"></script>
+    <script defer src="./operation-log-presenter.js?v=20260811-selfhost"></script>
+    <script defer src="./operation-log-state.js?v=20260811-selfhost"></script>
+    <script defer src="./operation-sync-state.js?v=20260811-selfhost"></script>
+    <script defer src="./realtime-operation-sync-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./realtime-operation-transport-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./realtime-operation-receive-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./realtime-project-update-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./realtime-connection-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./realtime-connection-state.js?v=20260811-selfhost"></script>
+    <script defer src="./project-load-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./share-dialog-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./share-dialog-state.js?v=20260811-selfhost"></script>
+    <script defer src="./object-dialog-state.js?v=20260811-selfhost"></script>
+    <script defer src="./project-browser-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./project-browser-state.js?v=20260811-selfhost"></script>
+    <script defer src="./project-availability-state.js?v=20260811-selfhost"></script>
+    <script defer src="./access-session-state.js?v=20260811-selfhost"></script>
+    <script defer src="./board-session-state.js?v=20260811-selfhost"></script>
+    <script defer src="./project-poll-update-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./project-polling-state.js?v=20260811-selfhost"></script>
+    <script defer src="./project-refresh-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./project-save-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./project-save-state.js?v=20260811-selfhost"></script>
+    <script defer src="./project-mutation-state.js?v=20260811-selfhost"></script>
+    <script defer src="./project-autosave-state.js?v=20260811-selfhost"></script>
+    <script defer src="./source-history-state.js?v=20260811-selfhost"></script>
+    <script defer src="./source-editor-state.js?v=20260811-selfhost"></script>
+    <script defer src="./board-selection-state.js?v=20260811-selfhost"></script>
+    <script defer src="./marquee-selection-state.js?v=20260811-selfhost"></script>
+    <script defer src="./note-content-stream-state.js?v=20260811-selfhost"></script>
+    <script defer src="./client-diagnostics-state.js?v=20260811-selfhost"></script>
+    <script defer src="./pdf-render-state.js?v=20260811-selfhost"></script>
+    <script defer src="./link-preview-state.js?v=20260811-selfhost"></script>
+    <script defer src="./perf-audit-state.js?v=20260811-selfhost"></script>
+    <script defer src="./runtime-performance-state.js?v=20260811-selfhost"></script>
+    <script defer src="./board-paste-fallback-state.js?v=20260811-selfhost"></script>
+    <script defer src="./board-clipboard-state.js?v=20260811-selfhost"></script>
+    <script defer src="./dropped-asset-state.js?v=20260811-selfhost"></script>
+    <script defer src="./media-file-inspector.js?v=20260811-selfhost"></script>
+    <script defer src="./media-playback-state.js?v=20260811-selfhost"></script>
+    <script defer src="./viewport-state.js?v=20260811-selfhost"></script>
+    <script defer src="./viewport-pan-state.js?v=20260811-selfhost"></script>
+    <script defer src="./overlay-refresh-state.js?v=20260811-selfhost"></script>
+    <script defer src="./connector-preview-state.js?v=20260811-selfhost"></script>
+    <script defer src="./editorial-grid-state.js?v=20260811-selfhost"></script>
+    <script defer src="./board-loader-state.js?v=20260811-selfhost"></script>
+    <script defer src="./lazy-feature-pack-state.js?v=20260811-selfhost"></script>
+    <script defer src="./asset-load-state.js?v=20260811-selfhost"></script>
+    <script defer src="./lottie-asset-state.js?v=20260811-selfhost"></script>
+    <script defer src="./lottie-animation-state.js?v=20260811-selfhost"></script>
+    <script defer src="./client-identity-state.js?v=20260811-selfhost"></script>
+    <script defer src="./deck-deal-state.js?v=20260811-selfhost"></script>
+    <script defer src="./playing-card-catalog.js?v=20260811-selfhost"></script>
+    <script defer src="./table-formula-engine.js?v=20260811-selfhost"></script>
+    <script defer src="./formula-context-state.js?v=20260811-selfhost"></script>
+    <script defer src="./tool-mode-state.js?v=20260811-selfhost"></script>
+    <script defer src="./text-latex-input-state.js?v=20260811-selfhost"></script>
+    <script defer src="./shortcut-focus-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./draw-session-state.js?v=20260811-selfhost"></script>
+    <script defer src="./create-wheel-state.js?v=20260811-selfhost"></script>
+    <script defer src="./facilitation-timer-state.js?v=20260811-selfhost"></script>
+    <script defer src="./vote-state.js?v=20260811-selfhost"></script>
+    <script defer src="./latex-draw-state.js?v=20260811-selfhost"></script>
+    <script defer src="./handwriting-variable-recognition-state.js?v=20260811-selfhost"></script>
+    <script defer src="./number-scrub-state.js?v=20260811-selfhost"></script>
+    <script defer src="./ink-brush-state.js?v=20260811-selfhost"></script>
+    <script defer src="./ink-stroke-state.js?v=20260811-selfhost"></script>
+    <script defer src="./board-interaction-routing-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./viewport-wheel-routing-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./board-pointer-state.js?v=20260811-selfhost"></script>
+    <script defer src="./click-suppression-state.js?v=20260811-selfhost"></script>
+    <script defer src="./duplicate-offset-state.js?v=20260811-selfhost"></script>
+    <script defer src="./object-snapping-state.js?v=20260811-selfhost"></script>
+    <script defer src="./object-rotate-state.js?v=20260811-selfhost"></script>
+    <script defer src="./assignment-wheel-state.js?v=20260811-selfhost"></script>
+    <script defer src="./inline-assign-drag-state.js?v=20260811-selfhost"></script>
+    <script defer src="./node-drag-state.js?v=20260811-selfhost"></script>
+    <script defer src="./shape-resize-state.js?v=20260811-selfhost"></script>
+    <script defer src="./table-track-resize-state.js?v=20260811-selfhost"></script>
+    <script defer src="./connector-drag-state.js?v=20260811-selfhost"></script>
+    <script defer src="./board-context-menu-state.js?v=20260811-selfhost"></script>
+    <script defer src="./inspector-state.js?v=20260811-selfhost"></script>
+    <script defer src="./interaction-controller.js?v=20260811-selfhost"></script>
+    <script defer src="./render-adapter-registry.js?v=20260811-selfhost"></script>
+    <script defer src="./post-operation-render-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./scene-index.js?v=20260811-selfhost"></script>
+    <script defer src="./text-measurement.js?v=20260811-selfhost"></script>
+    <script defer src="./note-measurement.js?v=20260811-selfhost"></script>
+    <script defer src="./connector-render-scheduler.js?v=20260811-selfhost"></script>
+    <script defer src="./connector-route-cache-state.js?v=20260811-selfhost"></script>
+    <script defer src="./connector-layer-adapter.js?v=20260811-selfhost"></script>
+    <script defer src="./connector-layer-renderer.js?v=20260811-selfhost"></script>
+    <script defer src="./connector-interaction-adapter.js?v=20260811-selfhost"></script>
+    <script defer src="./media-crop-state.js?v=20260811-selfhost"></script>
+    <script defer src="./media-crop-overlay-adapter.js?v=20260811-selfhost"></script>
+    <script defer src="./media-crop-command-adapter.js?v=20260811-selfhost"></script>
+    <script defer src="./tool-usage-logger.js?v=20260811-selfhost"></script>
+    <script defer src="./math-ink-board-adapter.js?v=20260811-selfhost"></script>
+    <script defer src="./math-variable-links.js?v=20260811-selfhost"></script>
+    <script defer src="./content-math.js?v=20260811-selfhost"></script>
+    <script defer src="./board-link-state.js?v=20260811-selfhost"></script>
+    <script defer src="./content-renderer.js?v=20260811-selfhost"></script>
+    <script defer src="./awareness-cursor.js?v=20260811-selfhost"></script>
+    <script defer src="./collaborator-roster-state.js?v=20260811-selfhost"></script>
+    <script defer src="./remote-cursor-render-state.js?v=20260811-selfhost"></script>
+    <script defer src="./attention-ping-state.js?v=20260811-selfhost"></script>
+    <script defer src="./presence-publish-state.js?v=20260811-selfhost"></script>
+    <script defer src="./presence-payload-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./presence-lifecycle-state.js?v=20260811-selfhost"></script>
+    <script defer src="./edit-lock-state.js?v=20260811-selfhost"></script>
+    <script defer src="./edit-lock-local-state.js?v=20260811-selfhost"></script>
+    <script defer src="./edit-lock-heartbeat-state.js?v=20260811-selfhost"></script>
+    <script defer src="./edit-lock-transport-policy.js?v=20260811-selfhost"></script>
+    <script defer src="./app.js?v=20260811-selfhost"></script>
+  </body>
+</html>

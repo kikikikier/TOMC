@@ -1,0 +1,112 @@
+---
+tomc: 0.1
+kind: board
+title: "Исследование рынка"
+createdWith: TOMC
+sourceEncoding: utf-8
+board: 0.1
+assets: ./assets
+origin: center
+template: market-research
+---
+
+:::origin #center at(0,0)
+:::
+
+:::frame #research-frame at(-960,-570) size(1920,1180)
+## Исследование рынка
+Соберите интервью, источники, цитаты и сегменты аудитории так, чтобы из хаоса появилась карта решений.
+:::
+
+:::text #research-title at(-850,-505) size(850,130) font=serif fontSize=46 color=#1f2937 weight=700 align=left
+Исследование рынка
+
+источники → паттерны → сегменты → выводы
+:::
+
+:::media #research-screenshot src="./assets/loop.svg" at(585,-505) size(260,180)
+:::
+
+:::note #quote-1 at(-835,-300) size(250,250) color=#F2D98A
+Цитата
+
+"Мы не понимаем, где последнее решение по задаче."
+
+Founder, SaaS 18 человек
+:::
+
+:::note #quote-2 at(-550,-300) size(250,250) color=#AECBE6
+Цитата
+
+"Таблица есть, доска есть, но контекст в чате."
+
+PM, marketplace
+:::
+
+:::note #quote-3 at(-265,-300) size(250,250) color=#C7ACE6
+Цитата
+
+"Хочу видеть, почему цифра такая, а не только результат."
+
+Ops lead
+:::
+
+:::table #interviews at(-835,40) size(740,300) rows=7 cols=5
+Респондент,Сегмент,Боль 1-5,Частота,Приоритет
+Founder A,SaaS,5,4,=B2
+PM B,Marketplace,4,5,=C3*D3
+Ops C,Services,5,3,=C4*D4
+Analyst D,Fintech,3,4,=C5*D5
+Founder E,Agency,4,4,=C6*D6
+:::
+
+:::table #research-summary at(-45,55) size(440,245) rows=5 cols=3 mode=plain
+Метрика,Значение,Формула
+Средняя боль,=AVERAGE(#interviews!C2:C6),AVERAGE
+Максимальный приоритет,=MAX(#interviews!E2:E6),MAX
+Минимальная боль,=MIN(#interviews!C2:C6),MIN
+Достаточно сигнала?,"=IF(B2>4,1,0)",IF
+:::
+
+:::viz #segment-treemap at(445,-245) size(430,270) kind=treemap title="Сегменты по силе сигнала"
+Category,Subcategory,Value
+Teams,SaaS founders,20
+Teams,Marketplaces,18
+Teams,Agencies,16
+Operations,Services ops,15
+Operations,Fintech analysts,12
+:::
+
+:::viz #pain-bars at(445,85) size(430,270) kind=chart mode=bar title="Боль по интервью"
+Респондент,Боль
+Founder A,5
+PM B,4
+Ops C,5
+Analyst D,3
+Founder E,4
+:::
+
+:::note #patterns at(-820,420) size(330,330) color=#B7D59B
+Паттерны
+
+- решение живет отдельно от причины
+- таблицы не показывают историю
+- люди хотят рабочий источник правды
+:::
+
+:::note #open-risks at(-450,420) size(330,330) color=#E8B1C6
+Риски исследования
+
+- выборка пока маленькая
+- мало enterprise-команд
+- надо проверить готовность платить
+:::
+
+:::shape #insight-node at(-55,445) size(300,125) kind=rect fill=#D9CCFF stroke=#8970CE strokeWidth=2 fillOpacity=0.46 label="Insight: context-backed numbers"
+:::
+
+:::arrow #quotes-to-table from(quote-2.bottom) to(interviews.top) label="кодируем"
+:::
+
+:::arrow #summary-to-insight from(research-summary.bottom) to(insight-node.top) label="вывод"
+:::

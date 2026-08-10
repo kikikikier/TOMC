@@ -1,0 +1,65 @@
+---
+tomc: 0.1
+kind: board
+title: "main-board"
+createdWith: TOMC
+sourceEncoding: utf-8
+board: 0.1
+assets: ./assets
+origin: center
+editorialGrid: true
+editorialGridSeed: 704356
+---
+
+:::origin #center at(0,0)
+:::
+
+:::note #revenue at(476,-431) size(220,220) color=#F2D98A
+Revenue 42
+:::
+
+:::table #table1 at(20,-36) size(556,211) rows=5 cols=5 view=titled mode=plain colWidths(186,44,112,107,107) rowHeights(66,47,30,34,34) rotate=0Item,A,B,Total,
+Q1,10,15,=B2+C2,
+Q2,20,30,=SUM(B2:C3)+@revenue,
+,HI,,,
+,,,,
+:::
+
+:::media #media1 src="./assets/uploads/Asset-1-4x_0006_Layer-1-2.png" at(-461,-268) size(329,360) crop(0,0,1,1)
+:::
+
+:::text #text1 at(-16,-255) font=inter fontSize=28 weight=600 align=left
+сптапваи
+
+ва
+:::
+
+:::table #table2 at(583,-5) size(520,240) rows=4 cols=4 view=titled mode=plain colWidths(216,44,130,130) rowHeights(90,30,60,60) rotate=0Item,A,B,Total
+=,10,15,=B2+C2
+Q2,20,30,=SUM(B2:C3)+@revenue
+,HI,,
+:::
+
+:::ink #ink1 at(-162,135) size(36,80) stroke=#1f2937 strokeWidth=5
+9,9 9,11 10,13 10,15 11,17 11,19 12,21 12,23 13,25 15,27 15,29 16,31 17,33 17,35 18,37 19,39 19,41 21,44 22,47 23,50 24,52 25,55 25,57 26,59 26,61 26,63 26,65 26,67 27,69 27,71 27,71
+:::
+
+:::note #note1 at(31,193) size(280,280) color=#F2D98A
+зщомавзщвма
+:::
+
+:::table #table3 at(-149,-205) size(449,177) rows=4 cols=4 view=titled mode=plain colWidths(186,44,112,107) rowHeights(66,33,44,34) rotate=0Item,A,B,Total
+Q1,10,15,=B2+C2
+Q2,20,30,=SUM(B2:C3)+@revenue
+,HI,,
+:::
+
+:::table #table4 at(171,-187) size(449,177) rows=4 cols=4 view=titled mode=plain colWidths(186,44,112,107) rowHeights(66,33,44,34) rotate=0Item,A,B,Total
+Q1,10,15,=B2+C2
+Q2,20,30,=SUM(B2:C3)+@revenue
+,HI,,
+:::
+
+:::math #math1 at(410,470) size(1060,333)
+\frac{a}{b}
+:::

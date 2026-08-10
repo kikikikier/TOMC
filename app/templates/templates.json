@@ -1,0 +1,12 @@
+[
+  {"id": "friend-bbq", "name": "Шашлыки с друзьями", "file": "friend-bbq.tomc"},
+  {"id": "apartment-purchase", "name": "Покупка квартиры", "file": "apartment-purchase.tomc"},
+  {"id": "travel-planning", "name": "Планирование путешествия", "file": "travel-planning.tomc"},
+  {"id": "startup-launch", "name": "Запуск стартапа", "file": "startup-launch.tomc"},
+  {"id": "market-research", "name": "Исследование рынка", "file": "market-research.tomc"},
+  {"id": "investor-business-plan", "name": "Бизнес-план", "file": "investor-business-plan.tomc"},
+  {"id": "product-management", "name": "Управление продуктом", "file": "product-management.tomc"},
+  {"id": "agent-team", "name": "Агентная команда", "file": "agent-team.tomc"},
+  {"id": "life-command-center", "name": "Личный центр управления жизнью", "file": "life-command-center.tomc"},
+  {"id": "complex-system-map", "name": "Карта понимания сложной системы", "file": "complex-system-map.tomc"}
+]

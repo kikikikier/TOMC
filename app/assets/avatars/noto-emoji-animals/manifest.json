@@ -1,0 +1,153 @@
+{
+  "id": "noto-emoji-animals",
+  "name": "Noto Emoji animal avatars",
+  "description": "Candidate self-hosted animal face avatar pack for collaboration presence.",
+  "downloadedAt": "2026-05-30",
+  "source": {
+    "repository": "https://github.com/googlefonts/noto-emoji",
+    "rawSvgBaseUrl": "https://raw.githubusercontent.com/googlefonts/noto-emoji/main/svg/",
+    "license": "Apache-2.0 for most image resources; see README.md for attribution notes."
+  },
+  "avatars": [
+    {
+      "id": "cat-face",
+      "label": "Cat",
+      "codepoint": "U+1F431",
+      "file": "cat-face.svg",
+      "sourceFile": "emoji_u1f431.svg"
+    },
+    {
+      "id": "dog-face",
+      "label": "Dog",
+      "codepoint": "U+1F436",
+      "file": "dog-face.svg",
+      "sourceFile": "emoji_u1f436.svg"
+    },
+    {
+      "id": "fox-face",
+      "label": "Fox",
+      "codepoint": "U+1F98A",
+      "file": "fox-face.svg",
+      "sourceFile": "emoji_u1f98a.svg"
+    },
+    {
+      "id": "panda-face",
+      "label": "Panda",
+      "codepoint": "U+1F43C",
+      "file": "panda-face.svg",
+      "sourceFile": "emoji_u1f43c.svg"
+    },
+    {
+      "id": "koala",
+      "label": "Koala",
+      "codepoint": "U+1F428",
+      "file": "koala.svg",
+      "sourceFile": "emoji_u1f428.svg"
+    },
+    {
+      "id": "tiger-face",
+      "label": "Tiger",
+      "codepoint": "U+1F42F",
+      "file": "tiger-face.svg",
+      "sourceFile": "emoji_u1f42f.svg"
+    },
+    {
+      "id": "lion-face",
+      "label": "Lion",
+      "codepoint": "U+1F981",
+      "file": "lion-face.svg",
+      "sourceFile": "emoji_u1f981.svg"
+    },
+    {
+      "id": "cow-face",
+      "label": "Cow",
+      "codepoint": "U+1F42E",
+      "file": "cow-face.svg",
+      "sourceFile": "emoji_u1f42e.svg"
+    },
+    {
+      "id": "pig-face",
+      "label": "Pig",
+      "codepoint": "U+1F437",
+      "file": "pig-face.svg",
+      "sourceFile": "emoji_u1f437.svg"
+    },
+    {
+      "id": "frog-face",
+      "label": "Frog",
+      "codepoint": "U+1F438",
+      "file": "frog-face.svg",
+      "sourceFile": "emoji_u1f438.svg"
+    },
+    {
+      "id": "monkey-face",
+      "label": "Monkey",
+      "codepoint": "U+1F435",
+      "file": "monkey-face.svg",
+      "sourceFile": "emoji_u1f435.svg"
+    },
+    {
+      "id": "mouse-face",
+      "label": "Mouse",
+      "codepoint": "U+1F42D",
+      "file": "mouse-face.svg",
+      "sourceFile": "emoji_u1f42d.svg"
+    },
+    {
+      "id": "rabbit-face",
+      "label": "Rabbit",
+      "codepoint": "U+1F430",
+      "file": "rabbit-face.svg",
+      "sourceFile": "emoji_u1f430.svg"
+    },
+    {
+      "id": "bear-face",
+      "label": "Bear",
+      "codepoint": "U+1F43B",
+      "file": "bear-face.svg",
+      "sourceFile": "emoji_u1f43b.svg"
+    },
+    {
+      "id": "hamster-face",
+      "label": "Hamster",
+      "codepoint": "U+1F439",
+      "file": "hamster-face.svg",
+      "sourceFile": "emoji_u1f439.svg"
+    },
+    {
+      "id": "wolf-face",
+      "label": "Wolf",
+      "codepoint": "U+1F43A",
+      "file": "wolf-face.svg",
+      "sourceFile": "emoji_u1f43a.svg"
+    },
+    {
+      "id": "horse-face",
+      "label": "Horse",
+      "codepoint": "U+1F434",
+      "file": "horse-face.svg",
+      "sourceFile": "emoji_u1f434.svg"
+    },
+    {
+      "id": "unicorn-face",
+      "label": "Unicorn",
+      "codepoint": "U+1F984",
+      "file": "unicorn-face.svg",
+      "sourceFile": "emoji_u1f984.svg"
+    },
+    {
+      "id": "penguin",
+      "label": "Penguin",
+      "codepoint": "U+1F427",
+      "file": "penguin.svg",
+      "sourceFile": "emoji_u1f427.svg"
+    },
+    {
+      "id": "owl",
+      "label": "Owl",
+      "codepoint": "U+1F989",
+      "file": "owl.svg",
+      "sourceFile": "emoji_u1f989.svg"
+    }
+  ]
+}

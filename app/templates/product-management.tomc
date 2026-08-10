@@ -1,0 +1,98 @@
+---
+tomc: 0.1
+kind: board
+title: "Управление продуктом"
+createdWith: TOMC
+sourceEncoding: utf-8
+board: 0.1
+assets: ./assets
+origin: center
+template: product-management
+---
+
+:::origin #center at(0,0)
+:::
+
+:::frame #product-frame at(-960,-570) size(1920,1180)
+## Управление продуктом
+Свяжите backlog, исследования, решения, аналитику и сроки, чтобы команда видела не список задач, а причину работы.
+:::
+
+:::text #product-title at(-850,-505) size(830,130) font=serif fontSize=46 color=#1f2937 weight=700 align=left
+Управление продуктом
+
+backlog связан с исследованиями и метриками
+:::
+
+:::shape #now-col at(-850,-300) size(330,560) kind=rect fill=#F5F0DA stroke=#B9AD8E strokeWidth=2 fillOpacity=0.48 label="Now"
+:::
+
+:::shape #next-col at(-470,-300) size(330,560) kind=rect fill=#ADE1F7 stroke=#529CBC strokeWidth=2 fillOpacity=0.42 label="Next"
+:::
+
+:::shape #later-col at(-90,-300) size(330,560) kind=rect fill=#D9CCFF stroke=#8970CE strokeWidth=2 fillOpacity=0.42 label="Later"
+:::
+
+:::note #pm-card-1 at(-815,-205) size(220,220) color=#F2D98A
+Quick table edit
+
+Пользователи просят ввод по клику в ячейку.
+:::
+
+:::note #pm-card-2 at(-435,-205) size(220,220) color=#AECBE6
+Share dialog
+
+Приглашение как в Google Docs.
+:::
+
+:::note #pm-card-3 at(-55,-205) size(220,220) color=#C7ACE6
+Mobile viewer
+
+Заглушка сейчас, просмотр позже.
+:::
+
+:::table #product-backlog at(310,-330) size(590,290) rows=7 cols=6
+Feature,Evidence,Impact,Effort,Confidence,Score
+Cell quick edit,9 calls,5,2,0.8,=ROUND(C2*E2-D2)
+Invite users,support,5,3,0.9,=ROUND(C3*E3-D3)
+Mobile viewer,analytics,3,4,0.6,=ROUND(C4*E4-D4)
+Comment threads,interviews,4,3,0.7,=ROUND(C5*E5-D5)
+Function graph,education,3,2,0.75,=ROUND(C6*E6-D6)
+:::
+
+:::table #product-kpis at(310,15) size(590,250) rows=6 cols=4 mode=plain
+Week,Activation,Invite rate,Notes
+W1,0.22,0.08,baseline
+W2,0.26,0.11,share test
+W3,0.31,0.16,templates
+W4,=AVERAGE(B2:B4),=AVERAGE(C2:C4),rolling avg
+:::
+
+:::viz #activation-line at(310,320) size(420,260) kind=chart mode=line title="Activation trend"
+Week,Activation,Invite rate
+W1,0.22,0.08
+W2,0.26,0.11
+W3,0.31,0.16
+W4,0.34,0.19
+:::
+
+:::assign #assign-cell-edit to="@PM" assigneeName="PM" status=todo at(-815,345) size(250,145)
+Проверить UX quick edit на таблицах.
+:::
+
+:::assign #assign-share to="@Design" assigneeName="Design" status=todo at(-520,345) size(250,145)
+Добить текст и состояния share dialog.
+:::
+
+:::note #decision-log at(-225,335) size(300,300) color=#B7D59B
+Decision log
+
+- Не делаем mobile editor до стабильной desktop-доски
+- Function graph доступен через выделение ячеек
+:::
+
+:::arrow #evidence-to-backlog from(pm-card-1.right) to(product-backlog.left) label="evidence"
+:::
+
+:::arrow #kpi-to-now from(product-kpis.left) to(pm-card-1.right) label="priority"
+:::

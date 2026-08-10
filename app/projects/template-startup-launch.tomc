@@ -1,0 +1,114 @@
+---
+tomc: 0.1
+kind: board
+title: "Запуск стартапа"
+createdWith: TOMC
+sourceEncoding: utf-8
+board: 0.1
+assets: ./assets
+origin: center
+template: startup-launch
+---
+
+:::origin #center at(0,0)
+:::
+
+:::frame #startup-frame at(-960,-570) size(1920,1180)
+## Запуск стартапа
+От идеи до MVP: проблема, аудитория, экономика, гипотезы, roadmap и первые метрики в одном рабочем контуре.
+:::
+
+:::text #startup-title at(-850,-505) size(820,130) font=serif fontSize=46 color=#1f2937 weight=700 align=left
+Запуск стартапа
+
+проблема → MVP → первые клиенты
+:::
+
+:::frame #discovery-frame at(-850,-320) size(530,330)
+## Discovery
+Кого слушаем и какую боль проверяем.
+:::
+
+:::frame #build-frame at(-245,-320) size(530,330)
+## Build
+Что войдет в MVP, а что сознательно не делаем.
+:::
+
+:::frame #growth-frame at(360,-320) size(530,330)
+## Growth
+Как получаем первые сигналы спроса.
+:::
+
+:::note #problem at(-815,-245) size(220,220) color=#F2D98A
+Проблема
+
+Малые команды теряют решения между чатами, таблицами и досками.
+:::
+
+:::note #audience at(-560,-245) size(220,220) color=#AECBE6
+Аудитория
+
+Основатели и PM, которые сами ведут операционку.
+:::
+
+:::note #scope at(-210,-245) size(220,220) color=#C7ACE6
+MVP
+
+Доска, таблицы, связи, инвайты, шаблоны.
+:::
+
+:::note #not-now at(45,-245) size(220,220) color=#E8B1C6
+Не сейчас
+
+Сложный BI, публичный marketplace, мобильный редактор.
+:::
+
+:::table #startup-economics at(-830,80) size(700,270) rows=6 cols=5
+Метрика,Значение,Источник,Цель,Статус
+Leads,1800,лендинг,1500,"=IF(B2>D2,1,0)"
+Conversion,0.08,waitlist,0.07,"=IF(B3>D3,1,0)"
+ARPU,2900,интервью,2500,"=IF(B4>D4,1,0)"
+CAC,1200,тест рекламы,1500,"=IF(B5<D5,1,0)"
+:::
+
+:::table #mvp-roadmap at(-80,80) size(520,270) rows=6 cols=4 mode=plain
+Неделя,Работа,Владелец,Готовность
+1,интервью и прототип,Алиса,0.8
+2,core board flow,Дима,0.55
+3,инвайты и шаринг,Кира,0.35
+4,шаблоны и видео,Миша,=AVERAGE(D2:D4)
+:::
+
+:::viz #startup-growth-line at(500,20) size(390,260) kind=chart mode=line title="Первые пользователи"
+Неделя,Пользователи
+1,35
+2,120
+3,310
+4,690
+5,1100
+:::
+
+:::viz #startup-funnel at(500,330) size(390,260) kind=sankey title="Путь к первому платящему"
+Source,Target,Value
+Трафик,Waitlist,1800
+Waitlist,Демо,260
+Демо,Активные,120
+Активные,Платящие,38
+:::
+
+:::assign #task-interviews to="@Алиса" assigneeName="Алиса" status=todo at(-820,410) size(250,145)
+Провести 8 интервью с founder-led командами.
+:::
+
+:::assign #task-pricing to="@Кира" assigneeName="Кира" status=todo at(-525,410) size(250,145)
+Проверить цену 2900 ₽ на 12 демо.
+:::
+
+:::shape #launch-gate at(-155,425) size(300,135) kind=diamond fill=#C4EDA8 stroke=#65A85F strokeWidth=2 fillOpacity=0.62 label="Go / no-go"
+:::
+
+:::arrow #problem-to-scope from(problem.right) to(scope.left) label="боль задает MVP"
+:::
+
+:::arrow #economics-to-gate from(startup-economics.right) to(launch-gate.left) label="решение"
+:::

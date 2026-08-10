@@ -1,0 +1,127 @@
+---
+tomc: 0.1
+kind: board
+title: "Планирование путешествия"
+createdWith: TOMC
+sourceEncoding: utf-8
+board: 0.1
+assets: ./assets
+origin: center
+template: travel-planning
+---
+
+:::origin #center at(0,0)
+:::
+
+:::frame #travel-frame at(-940,-560) size(1880,1160)
+## Планирование путешествия
+Соберите маршрут, бронирования, бюджет, чек-листы и места на одной доске, чтобы поездка не распалась на десять вкладок.
+:::
+
+:::text #travel-title at(-830,-490) size(820,130) font=serif fontSize=46 color=#1f2937 weight=700 align=left
+Планирование путешествия
+
+маршрут, брони, бюджет и места
+:::
+
+:::shape #route-line at(-780,-215) size(1170,4) kind=line stroke=#0B7F7A strokeWidth=5 strokeOpacity=0.9
+:::
+
+:::note #city-1 at(-790,-315) size(210,210) color=#AECBE6
+Тбилиси
+
+2 ночи
+старый город, серные бани
+:::
+
+:::note #city-2 at(-450,-150) size(210,210) color=#C7ACE6
+Казбеги
+
+1 ночь
+горы, дорога, погода
+:::
+
+:::note #city-3 at(-110,-315) size(210,210) color=#F2D98A
+Кутаиси
+
+2 ночи
+пещеры и каньон
+:::
+
+:::note #city-4 at(230,-150) size(210,210) color=#B7D59B
+Батуми
+
+3 ночи
+море, прогулки, поезд назад
+:::
+
+:::table #travel-budget at(-830,120) size(690,270) rows=7 cols=4
+Статья,Сумма,Статус,Кто
+Авиабилеты,68000,paid,Лена
+Жилье,92000,hold,Илья
+Машина,41000,todo,Рома
+Еда,56000,estimate,общий
+Экскурсии,24000,todo,Маша
+Связь и страховка,12000,paid,Катя
+:::
+
+:::table #travel-summary at(-95,130) size(440,250) rows=5 cols=3 mode=plain
+Показатель,Значение,Формула
+Итого,=SUM(#travel-budget!B2:B7),SUM
+На человека,=ROUND(B2/4),делим на 4
+Средний день,=ROUND(B2/8),8 дней
+Дороже лимита?,"=IF(B3>75000,1,0)",IF
+:::
+
+:::table #daily-plan at(395,-405) size(430,260) rows=7 cols=4
+День,Город,План,Бюджет
+1,Тбилиси,прилет,18000
+2,Тбилиси,прогулка,12000
+3,Казбеги,дорога,22000
+4,Кутаиси,каньон,16000
+5,Кутаиси,запас,11000
+6,Батуми,море,=#travel-summary!B4
+:::
+
+:::viz #daily-budget-line at(390,-80) size(450,270) kind=chart mode=line title="Бюджет по дням"
+День,Бюджет
+1,18000
+2,12000
+3,22000
+4,16000
+5,11000
+6,27875
+:::
+
+:::viz #travel-bars at(390,240) size(450,270) kind=chart mode=bar title="Крупные расходы"
+Статья,Сумма
+Авиабилеты,68000
+Жилье,92000
+Машина,41000
+Еда,56000
+Экскурсии,24000
+Связь,12000
+:::
+
+:::assign #task-tickets to="@Лена" assigneeName="Лена" status=todo at(-820,435) size(260,145)
+Сохранить билеты и добавить ссылки на брони.
+:::
+
+:::assign #task-car to="@Рома" assigneeName="Рома" status=todo at(-520,435) size(260,145)
+Проверить условия аренды машины и депозит.
+:::
+
+:::note #packing at(-215,430) size(280,280) color=#E8B1C6
+Чек-лист
+
+- страховка
+- переходники
+- наличные
+- дождевики для гор
+:::
+
+:::arrow #route-to-budget from(route-line.bottom) to(travel-budget.top) label="маршрут задает расходы"
+:::
+
+:::arrow #summary-to-line from(travel-summary.right) to(daily-budget-line.left) label="дневной лимит"
+:::

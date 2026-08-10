@@ -1,0 +1,94 @@
+---
+tomc: 0.1
+kind: board
+title: "Покупка квартиры"
+createdWith: TOMC
+sourceEncoding: utf-8
+board: 0.1
+assets: ./assets
+origin: center
+template: apartment-purchase
+---
+
+:::origin #center at(0,0)
+:::
+
+:::frame #flat-frame at(-940,-560) size(1880,1160)
+## Покупка квартиры
+Сравните реальные варианты, ипотеку, районы и риски, чтобы не выбирать квартиру только по эмоции от просмотра.
+:::
+
+:::text #flat-title at(-830,-490) size(790,130) font=serif fontSize=46 color=#1f2937 weight=700 align=left
+Покупка квартиры
+
+варианты, ипотека, район, итоговый скоринг
+:::
+
+:::media #flat-photo-a src="./assets/loop.svg" at(555,-500) size(270,180)
+:::
+
+:::table #flat-options at(-830,-320) size(910,300) rows=6 cols=7
+Вариант,Цена,Метро мин,Площадь,Ремонт,Риски,Балл
+"Пресня, 2к",23800000,11,54,4,2,=ROUND((D2/10)+E2-C2/10-F2)
+"Нагатинская, 3к",22100000,17,71,3,3,=ROUND((D3/10)+E3-C3/10-F3)
+"Фили, 2к",25600000,8,58,5,2,=ROUND((D4/10)+E4-C4/10-F4)
+"Сокол, 1к",19900000,6,42,4,1,=ROUND((D5/10)+E5-C5/10-F5)
+:::
+
+:::table #mortgage at(-830,30) size(610,250) rows=6 cols=4 mode=plain
+Параметр,Значение,Формула,Комментарий
+Первый взнос,6200000,,накопления
+Ставка годовая,0.165,,банк
+"Срок, мес",240,,20 лет
+Бюджет семьи,310000,,доход
+Платеж проходит?,"=IF(185000<B5*0.6,1,0)",IF,лимит 60%
+:::
+
+:::table #flat-summary at(-170,40) size(420,240) rows=5 cols=3
+Вопрос,Ответ,Формула
+Средняя цена,=ROUND(AVERAGE(#flat-options!B2:B5)),AVERAGE
+Минимальная цена,=MIN(#flat-options!B2:B5),MIN
+Лучший балл,=MAX(#flat-options!G2:G5),MAX
+Входит в бюджет?,"=IF(#mortgage!B5=1,1,0)",IF
+:::
+
+:::viz #flat-score-chart at(315,-255) size(520,270) kind=chart mode=bar title="Рейтинг вариантов"
+Квартира,Балл
+Пресня,6
+Нагатинская,5
+Фили,8
+Сокол,7
+:::
+
+:::viz #flat-price-chart at(315,70) size(520,270) kind=chart mode=bar title="Цена вариантов"
+Квартира,Цена
+Пресня,23800000
+Нагатинская,22100000
+Фили,25600000
+Сокол,19900000
+:::
+
+:::note #flat-pros at(-815,390) size(310,310) color=#B7D59B
+Что нравится
+
+- Фили: ремонт и короткая дорога
+- Сокол: самый спокойный риск
+- Нагатинская: метраж
+:::
+
+:::note #flat-risks at(-470,390) size(310,310) color=#E8B1C6
+Что проверить
+
+- документы по перепланировке
+- шум вечером
+- реальная ставка после одобрения
+:::
+
+:::shape #decision-gate at(-95,410) size(300,140) kind=diamond fill=#C4EDA8 stroke=#65A85F strokeWidth=2 fillOpacity=0.62 label="Идти на повторный просмотр?"
+:::
+
+:::arrow #score-to-decision from(flat-summary.right) to(decision-gate.left) label="решение"
+:::
+
+:::arrow #photo-to-options from(flat-photo-a.left) to(flat-options.right) label="визуальная память"
+:::

@@ -1,0 +1,116 @@
+---
+tomc: 0.1
+kind: board
+title: "Шашлыки с друзьями"
+createdWith: TOMC
+sourceEncoding: utf-8
+board: 0.1
+assets: ./assets
+origin: center
+template: friend-bbq
+---
+
+:::origin #center at(0,0)
+:::
+
+:::frame #bbq-frame at(-930,-560) size(1860,1160)
+## Шашлыки с друзьями
+Соберите дату, людей, закупки, бюджет и задачи для выезда на природу так, чтобы в чате не потерялись деньги и договоренности.
+:::
+
+:::text #bbq-title at(-820,-490) size(760,130) font=serif fontSize=46 color=#1f2937 weight=700 align=left
+Шашлыки с друзьями
+
+день, бюджет, закупки, кто что делает
+:::
+
+:::media #bbq-map src="./assets/loop.svg" at(510,-490) size(300,190)
+:::
+
+:::note #date-note at(-820,-315) size(270,270) color=#F2D98A
+Дата
+
+Суббота, 29 июня
+
+Запасной вариант: воскресенье, если дождь.
+:::
+
+:::note #place-note at(-520,-315) size(270,270) color=#AECBE6
+Место
+
+Сосновая поляна, 40 минут от города.
+
+Проверить парковку и мангальную зону.
+:::
+
+:::table #people at(-205,-335) size(560,250) rows=8 cols=4
+Участник,Едет,Машина,Взнос
+Маша,yes,нет,=#summary!B2
+Илья,yes,да,=#summary!B2
+Рома,yes,нет,=#summary!B2
+Лена,yes,да,=#summary!B2
+Тимур,maybe,нет,0
+Катя,yes,нет,=#summary!B2
+:::
+
+:::table #food at(-820,10) size(690,290) rows=8 cols=4
+Категория,Сумма,Кто покупает,Статус
+Мясо и маринад,8200,Илья,bought
+Овощи,2600,Лена,todo
+Напитки,3400,Рома,todo
+Уголь и розжиг,1800,Маша,bought
+Одноразовая посуда,1400,Катя,todo
+Такси обратно,4200,общий,reserve
+:::
+
+:::table #summary at(-90,20) size(430,250) rows=5 cols=3 mode=plain
+Показатель,Значение,Правило
+Взнос с человека,=ROUND(SUM(#food!B2:B7)/5),общий бюджет / 5
+Средний чек закупки,=ROUND(AVERAGE(#food!B2:B6)),AVERAGE
+Самая дорогая статья,=MAX(#food!B2:B7),MAX
+Влезаем в 4500?,"=IF(B2<4500,1,0)",IF
+:::
+
+:::viz #food-bars at(395,-230) size(450,260) kind=chart mode=bar title="Расходы по категориям"
+Категория,Сумма
+Мясо,8200
+Овощи,2600
+Напитки,3400
+Уголь,1800
+Посуда,1400
+Такси,4200
+:::
+
+:::viz #bbq-waterfall at(395,85) size(450,280) kind=waterfall title="Как складывается взнос"
+Шаг,Сумма
+База,0
+Мясо,8200
+Овощи,2600
+Напитки,3400
+Уголь,1800
+Посуда,1400
+Такси,4200
+Итого,21600
+:::
+
+:::assign #task-meat to="@Илья" assigneeName="Илья" status=todo at(-805,390) size(260,150)
+Купить мясо и маринад до пятницы.
+:::
+
+:::assign #task-weather to="@Маша" assigneeName="Маша" status=todo at(-500,390) size(260,150)
+Проверить прогноз и запасной навес.
+:::
+
+:::note #chat-notes at(-190,375) size(300,300) color=#E8B1C6
+Чат-заметки
+
+- Рома берет колонку
+- Катя привезет пледы
+- Лена уточняет овощи без лука
+:::
+
+:::arrow #budget-to-contrib from(food.right) to(summary.left) label="считает взнос"
+:::
+
+:::arrow #map-to-place from(bbq-map.left) to(place-note.right) label="локация"
+:::

@@ -1,0 +1,100 @@
+---
+tomc: 0.1
+kind: board
+title: "Агентная команда"
+createdWith: TOMC
+sourceEncoding: utf-8
+board: 0.1
+assets: ./assets
+origin: center
+template: agent-team
+---
+
+:::origin #center at(0,0)
+:::
+
+:::frame #agents-frame at(-960,-570) size(1920,1180)
+## Агентная команда
+Несколько ИИ-агентов работают над одной задачей: задачи, промежуточные выводы, расчеты и финальное решение видны на одной доске.
+:::
+
+:::text #agents-title at(-850,-505) size(820,130) font=serif fontSize=46 color=#1f2937 weight=700 align=left
+Агентная команда
+
+задачи агентам, результаты, контроль качества
+:::
+
+:::note #brief at(-835,-315) size(310,310) color=#F2D98A
+Бриф
+
+Найти лучшую стратегию запуска нового template pack за 2 недели.
+:::
+
+:::assign #agent-research to="@Research Agent" assigneeName="Research Agent" status=todo at(-470,-315) size(280,155)
+Собрать 12 примеров досок и сценариев.
+:::
+
+:::assign #agent-data to="@Data Agent" assigneeName="Data Agent" status=todo at(-470,-120) size(280,155)
+Посчитать приоритеты по усилию и охвату.
+:::
+
+:::assign #agent-design to="@Design Agent" assigneeName="Design Agent" status=todo at(-470,75) size(280,155)
+Собрать визуальные правила и тон досок.
+:::
+
+:::table #agent-work at(-120,-330) size(620,300) rows=7 cols=5
+Агент,Задача,Качество,Стоимость,Score
+Research,examples,4.5,1200,=ROUND(C2*10-D2/300)
+Data,prioritization,4.2,900,=ROUND(C3*10-D3/300)
+Design,board layouts,4.8,1500,=ROUND(C4*10-D4/300)
+QA,checks,4.0,650,=ROUND(C5*10-D5/300)
+Coordinator,synthesis,4.6,800,=ROUND(C6*10-D6/300)
+:::
+
+:::table #agent-summary at(-120,25) size(460,235) rows=5 cols=3 mode=plain
+Метрика,Значение,Формула
+Среднее качество,=AVERAGE(#agent-work!C2:C6),AVERAGE
+Лучшая оценка,=MAX(#agent-work!E2:E6),MAX
+Общая стоимость,=SUM(#agent-work!D2:D6),SUM
+Бюджет ок?,"=IF(B4<6000,1,0)",IF
+:::
+
+:::viz #agent-bars at(425,-295) size(450,260) kind=chart mode=bar title="Score агентов"
+Агент,Score
+Research,41
+Data,39
+Design,43
+QA,38
+Coordinator,43
+:::
+
+:::viz #agent-flow at(425,20) size(450,270) kind=sankey title="Поток работы агентов"
+Source,Target,Value
+Brief,Research,12
+Brief,Data,8
+Research,Design,7
+Data,Coordinator,6
+Design,QA,5
+QA,Decision,4
+Coordinator,Decision,6
+:::
+
+:::note #agent-observability at(-820,365) size(330,330) color=#AECBE6
+Наблюдаемость
+
+- кто что делает
+- какой результат принят
+- где нужна проверка человеком
+:::
+
+:::note #agent-final at(-445,365) size(330,330) color=#B7D59B
+Итог
+
+Запускать pack волнами: сначала 10 сценариев, затем polish по использованию.
+:::
+
+:::arrow #brief-to-research from(brief.right) to(agent-research.left) label="раздать"
+:::
+
+:::arrow #agents-to-summary from(agent-work.bottom) to(agent-summary.top) label="оценить"
+:::

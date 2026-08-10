@@ -1,0 +1,39 @@
+---
+tomc: 0.1
+kind: board
+title: "Main board"
+createdWith: TOMC
+sourceEncoding: utf-8
+board: 0.1
+assets: ./assets
+origin: center
+---
+
+:::origin #center at(0,0)
+:::
+
+:::note #idea at(-340,-180) size(300,300) color=#F2D98A
+## Relative note
+This sticky note is free-positioned on the board.
+
+Double-click to edit the text.
+:::
+
+:::shape #accent at(30,-174) size(140,88) kind=ellipse fill=#0b7f7a stroke=#063f3d strokeWidth=3 fillOpacity=0.9 strokeOpacity=1
+:::
+
+:::media #asset src="./assets/loop.svg" at(-220,65) size(360,220)
+:::
+
+:::note #detail at(105,95) size(310,310) color=#F2D98A
+## Local media
+The media node points to a file near the board source.
+
+It will not move just because another node moved.
+:::
+
+:::arrow #a1 from(idea.bottom) to(asset.top) label="depends on"
+:::
+
+:::arrow #a2 from(asset.right) to(detail.left) label="computed"
+:::

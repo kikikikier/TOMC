@@ -1,0 +1,113 @@
+---
+tomc: 0.1
+kind: board
+title: "Карта понимания сложной системы"
+createdWith: TOMC
+sourceEncoding: utf-8
+board: 0.1
+assets: ./assets
+origin: center
+template: complex-system-map
+---
+
+:::origin #center at(0,0)
+:::
+
+:::frame #system-frame at(-980,-590) size(1960,1220)
+## Карта понимания сложной системы
+Разберите большую тему как систему: источники, причины, потоки, расчеты, функции и выводы остаются на одном холсте.
+:::
+
+:::text #system-title at(-865,-520) size(900,130) font=serif fontSize=46 color=#1f2937 weight=700 align=left
+Карта понимания сложной системы
+
+пример: энергопотребление AI-инфраструктуры
+:::
+
+:::note #source-1 at(-850,-340) size(260,260) color=#F2D98A
+Источник A
+
+Рост GPU-кластеров делает энергию ограничением, а не фоновым ресурсом.
+:::
+
+:::note #source-2 at(-550,-340) size(260,260) color=#AECBE6
+Источник B
+
+Стоимость inference падает, но спрос растет быстрее оптимизации.
+:::
+
+:::note #source-3 at(-250,-340) size(260,260) color=#C7ACE6
+Источник C
+
+Сети и дата-центры становятся частью промышленной политики.
+:::
+
+:::table #system-drivers at(-850,10) size(760,300) rows=6 cols=5
+Driver,Current,Growth,Weight,Weighted
+GPU hours,120,1.8,0.35,=B2*C2*D2
+Cooling,42,1.4,0.18,=B3*C3*D3
+Network,28,1.3,0.12,=B4*C4*D4
+Storage,18,1.2,0.1,=B5*C5*D5
+Model demand,90,2.1,0.25,=B6*C6*D6
+:::
+
+:::table #system-summary at(-45,25) size(430,260) rows=5 cols=3 mode=plain
+Вопрос,Значение,Формула
+Индекс нагрузки,=SUM(#system-drivers!E2:E6),SUM
+Средний рост,=AVERAGE(#system-drivers!C2:C6),AVERAGE
+Главный фактор,=MAX(#system-drivers!E2:E6),MAX
+Ускорение?,"=IF(B2>120,1,0)",IF
+:::
+
+:::math #system-formula at(440,-365) size(430,130)
+E(t)=E_0 \cdot e^{kt}
+:::
+
+:::viz #system-function at(440,-185) size(430,260) kind=chart mode=function title="Модель роста энергии" expr="y=exp(0.22*x)" domain="0,8" range="0,8"
+:::
+
+:::viz #system-flow at(440,125) size(430,270) kind=sankey title="Поток факторов"
+Source,Target,Value
+Research,Model demand,90
+Model demand,GPU hours,120
+GPU hours,Energy grid,80
+Cooling,Energy grid,42
+Network,Energy grid,28
+Energy grid,Cost pressure,110
+Cost pressure,Optimization,55
+:::
+
+:::shape #plane at(-840,380) size(420,250) kind=rect fill=#F9FBFB stroke=#9AA7B0 strokeWidth=2 fillOpacity=0.86 label="Coordinate plane"
+:::
+
+:::shape #axis-x at(-800,495) size(340,3) kind=line stroke=#27313A strokeWidth=3
+:::
+
+:::shape #axis-y at(-635,405) size(3,185) kind=line stroke=#27313A strokeWidth=3
+:::
+
+:::shape #point-a at(-735,465) size(28,28) kind=ellipse fill=#0B7F7A stroke=#063F3D strokeWidth=2 label="A"
+:::
+
+:::shape #point-b at(-575,430) size(28,28) kind=ellipse fill=#E79A89 stroke=#B84B7E strokeWidth=2 label="B"
+:::
+
+:::note #system-insight at(-350,385) size(320,320) color=#B7D59B
+Вывод
+
+Если спрос растет экспоненциально, оптимизация должна быть не косметической, а архитектурной.
+:::
+
+:::note #system-next at(10,385) size(320,320) color=#E8B1C6
+Что проверить
+
+- реальные тарифы энергии
+- лимиты подключения
+- эффект batching и кэша
+:::
+
+:::arrow #sources-to-drivers from(source-2.bottom) to(system-drivers.top) label="кодируем"
+:::
+
+:::arrow #summary-to-insight from(system-summary.bottom) to(system-insight.top) label="интерпретация"
+:::
